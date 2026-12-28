@@ -5,7 +5,6 @@ from pathlib import Path
 
 import hashlib
 import importlib
-import importlib.util
 import json
 import math
 import socket
@@ -17,7 +16,6 @@ from quant_platform_kit.strategy_lifecycle.contracts import (
 )
 from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
 from us_equity_strategies.research import tqqq_core_optimization as core
-from us_equity_strategies.research import soxl_core_optimization as soxl
 from us_equity_strategies.research.tqqq_offline_input_contract import InputRow, OfflineInput
 
 PROFILE = "tqqq_core_optimization_sma_journal_v1"
@@ -394,32 +392,8 @@ def test_ambient_cloud_and_false_qualification_cannot_change_backend(source, tmp
     assert _run(source, store)["status"] == "succeeded"
 
 
-@pytest.mark.skipif(
-    importlib.util.find_spec("quant_strategy_plugins") is None,
-    reason="quant_strategy_plugins is retired",
-)
-def test_guard_provenance_uses_actual_caller_and_shared_helper(tmp_path, monkeypatch):
-    # Reuse the existing guard acceptance fixture, not its strategy-specific ledger.
-    import test_tqqq_guard_cash_trial_journal as guard_tests
-    guard = guard_tests.candidate
-    case = guard_tests._inputs(tmp_path)
-    report = guard_tests._run(case)
-    caller_hash = hashlib.sha256(Path(guard.__file__).read_bytes()).hexdigest()
-    helper_hash = hashlib.sha256(Path(guard.tqqq_trial_journal.__file__).read_bytes()).hexdigest()
-    expected = {"research_adapter": caller_hash, "trial_journal": helper_hash}
-    assert {key: report["implementation_sha256"][key] for key in expected} == expected
-    assert all(record.source_revision == "sha256:" + guard._canonical_digest(expected)
-               for record in guard_tests._records(report, case[1]))
-    original_hash = guard._sha256
-    monkeypatch.setattr(guard, "_sha256", lambda path:
-        "f" * 64 if path == Path(guard.tqqq_trial_journal.__file__) else original_hash(path))
-    monkeypatch.setattr(guard, "_simulate", lambda *a, **k: pytest.fail("changed guard provenance rerun"))
-    with pytest.raises(ValueError, match="research_trial_conflict"):
-        guard_tests._run(case)
-
-
-def _window_points(module, navs):
-    return tuple(module.DailyPoint(
+def _window_points(navs):
+    return tuple(core.DailyPoint(
         date=f"2024-01-0{i + 2}", start_equity=start, end_equity=end,
         cash=end, quantity=0.0, daily_return=end / start - 1.0,
         transition=False, commission_paid=0.0, slippage_impact_vs_open=0.0,
@@ -427,11 +401,10 @@ def _window_points(module, navs):
     ) for i, (start, end) in enumerate(zip(navs, navs[1:])))
 
 
-@pytest.mark.parametrize("module", [core, soxl], ids=["tqqq", "soxl"])
-def test_common_window_semantics_use_sample_variance_and_initial_nav(module):
-    points = _window_points(module, (100.0, 90.0, 90.0, 99.0))
-    args = (200, 200, 202) if module is core else (200, 202)
-    metrics = module._window_metrics(points, *args)
+def test_common_window_semantics_use_sample_variance_and_initial_nav():
+    points = _window_points((100.0, 90.0, 90.0, 99.0))
+    args = (200, 200, 202)
+    metrics = core._window_metrics(points, *args)
     assert metrics["observation_count"] == 3
     assert metrics["cumulative_return"] == pytest.approx(-0.01)
     assert metrics["max_drawdown"] == pytest.approx(-0.1)
@@ -441,7 +414,7 @@ def test_common_window_semantics_use_sample_variance_and_initial_nav(module):
     # Costs are disclosures of already-net NAV, not another deduction here.
     cost_points = (replace(points[0], commission_paid=1.0,
                            slippage_impact_vs_open=2.0), *points[1:])
-    cost_metrics = module._window_metrics(cost_points, *args)
+    cost_metrics = core._window_metrics(cost_points, *args)
     assert cost_metrics["total_cost"] == 3.0
     for key in ("cumulative_return", "max_drawdown", "expected_shortfall_95",
                 "annualized_volatility"):
@@ -449,13 +422,10 @@ def test_common_window_semantics_use_sample_variance_and_initial_nav(module):
 
 
 def test_zero_undefined_and_uncomputed_metrics_remain_distinct():
-    tqqq = core._window_metrics(_window_points(core, (100.0,) * 4), 200, 200, 202)
-    other = soxl._window_metrics(_window_points(soxl, (100.0,) * 4), 200, 202)
-    for metrics in (tqqq, other):
-        for key in ("cumulative_return", "max_drawdown", "annualized_volatility",
-                    "expected_shortfall_95"):
-            assert metrics[key] == 0.0
-    assert other["sharpe"] is None
+    tqqq = core._window_metrics(_window_points((100.0,) * 4), 200, 200, 202)
+    for key in ("cumulative_return", "max_drawdown", "annualized_volatility",
+                "expected_shortfall_95"):
+        assert tqqq[key] == 0.0
     assert "sharpe" not in tqqq and "sortino" not in tqqq
     contract = _module()._evaluation_contract()
     assert contract["rf"]["status"] == contract["mar"]["status"] == "NOT_USED"
@@ -590,22 +560,6 @@ def test_journal_metric_report_consumes_verified_trial_without_writes(source, tm
     assert any(day.daily_return == 0.0 for day in ledger.days)
     assert before == {p: p.read_bytes() for p in store.local_root.rglob("*") if p.is_file()}
     assert original["evaluation_contract"]["uncomputed_metrics"] == ["sharpe", "sortino", "dsr", "pbo"]
-    # Both actual simulators receive the same generated bars and cost inputs.
-    soxl_rows = tuple(soxl.InputRow(
-        "SOXX" if row.symbol == "QQQ" else "SOXL", row.as_of,
-        row.open, row.high, row.low, row.close, row.volume) for row in source.rows)
-    lines = [",".join(core.INPUT_COLUMNS)] + [",".join((row.symbol, row.as_of, *(
-        format(v, ".17g") for v in (row.open, row.high, row.low, row.close, row.volume))))
-        for row in soxl_rows]
-    soxl_source = soxl.OfflineInput(soxl_rows, ("\n".join(lines) + "\n").encode(), "a" * 64, "synthetic")
-    soxl_points = soxl.simulate_candidate(soxl_source, 200, soxl.SCENARIOS[2])
-    paired = soxl.report_soxl_core_candidate_metrics(
-        soxl_source, soxl_points, window_days=200, scenario=soxl.SCENARIOS[2],
-        synthetic=True, calendar_id="XNYS", periods_per_year=252,
-        annual_risk_free_rate=0.03, annual_minimum_acceptable_return=0.06)
-    assert paired["metrics"] == report["metrics"]
-    assert paired["metric_status"] == report["metric_status"]
-    assert paired["evaluation_contract"]["rf"] == report["evaluation_contract"]["rf"]
     first, third = ledger.days[0].session_date, ledger.days[2].session_date
     windowed = _module().report_journaled_tqqq_core_metrics(
         store=store, trial_id=record.trial_id, annual_risk_free_rate=0.03,

@@ -1,7 +1,17 @@
-# Market regime and QQQ observation consumption
+# Market regime and QQQ observations
 
-When `market_regime_control_enabled` is true, the weight consumer requires an independent `market_regime_control_expected` binding in runtime configuration. The binding contains `plugin`, `schema_version`, `as_of`, `valid_until` and `payload_sha256`. The digest covers the exact signal encoded as UTF-8 JSON with sorted keys, ASCII escaping, compact separators and no non-finite numbers. The payload date must equal the binding date and the decision date must lie between `as_of` and `valid_until`, inclusive.
+For nonempty weight targets, enabling `market_regime_control_enabled` requires
+an independent `market_regime_control_expected` binding. It must include
+`plugin`, `schema_version`, `as_of`, `valid_until` and `payload_sha256`.
+The signal date must match `as_of`. The decision date must fall between
+`as_of` and `valid_until`, inclusive.
 
-A missing, expired, mismatched or invalid binding makes ordinary targets non-actionable. A separately established strategy emergency retains its existing emergency target; account-level brake behavior and order authority remain platform responsibilities. An explicit valid scalar of zero is preserved. Invalid scalars do not create a liquidation target.
+Hash the source payload as compact UTF-8 JSON with sorted keys, ASCII escapes
+and no nonfinite values. An invalid binding makes ordinary targets unavailable.
+An explicit scalar of zero is valid. An invalid scalar cannot authorize a sale.
 
-The optional Global ETF QQQ observer uses `qqq_observer_expected_binding` with independently supplied `producer`, `input` and lowercase `payload_sha256`. A missing or invalid binding produces an unavailable diagnostic; a matching observation is recorded as read-only and does not change target weights. A hash match is not producer authentication. The runtime operator must supply trusted bindings; the payload cannot authorize itself.
+Global ETF rotation can also consume a QQQ observation for diagnostics.
+Supply `qqq_observer_expected_binding` with `producer`, `input` and a lowercase
+`payload_sha256`. Without a binding the entrypoint omits the observation.
+If validation fails or the optional validator is absent, it reports the
+observation as invalid or unavailable. The observation never changes weights.
