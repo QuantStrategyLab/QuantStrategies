@@ -64,7 +64,7 @@ jobs:
           app-id: ${{ secrets.QSL_DRIFT_APP_ID }}
           private-key: ${{ secrets.QSL_DRIFT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: UsEquitySnapshotPipelines
+          repositories: QuantResearch
           permission-contents: read
           permission-actions: read
 
@@ -86,10 +86,10 @@ jobs:
             exit 1
           fi
           gh api --paginate --slurp \
-            "/repos/QuantStrategyLab/UsEquitySnapshotPipelines/actions/artifacts?per_page=100" \
+            "/repos/QuantStrategyLab/QuantResearch/actions/artifacts?per_page=100" \
             > "${RUNNER_TEMP}/snapshot-artifacts.json"
           gh api --paginate --slurp \
-            "/repos/QuantStrategyLab/UsEquitySnapshotPipelines/actions/workflows/publish-snapshot-artifacts.yml/runs?branch=main&status=success&per_page=100" \
+            "/repos/QuantStrategyLab/QuantResearch/actions/workflows/publish-snapshot-artifacts.yml/runs?branch=main&status=success&per_page=100" \
             > "${RUNNER_TEMP}/trusted-snapshot-runs.json"
           python - <<'PY' > "${RUNNER_TEMP}/snapshot-artifact-selection.txt"
           import json
@@ -119,7 +119,7 @@ jobs:
           print(selected["id"], selected["workflow_run"]["id"])
           PY
           read -r artifact_id workflow_run_id < "${RUNNER_TEMP}/snapshot-artifact-selection.txt"
-          gh api "/repos/QuantStrategyLab/UsEquitySnapshotPipelines/actions/runs/${workflow_run_id}" \
+          gh api "/repos/QuantStrategyLab/QuantResearch/actions/runs/${workflow_run_id}" \
             > "${RUNNER_TEMP}/snapshot-workflow-run.json"
           python - <<'PY'
           import json
@@ -132,7 +132,7 @@ jobs:
               "path": ".github/workflows/publish-snapshot-artifacts.yml",
           }
           mismatches = {key: run.get(key) for key, value in expected.items() if run.get(key) != value}
-          if run.get("head_repository", {}).get("full_name") != "QuantStrategyLab/UsEquitySnapshotPipelines":
+          if run.get("head_repository", {}).get("full_name") != "QuantStrategyLab/QuantResearch":
               mismatches["head_repository"] = run.get("head_repository", {}).get("full_name")
           if mismatches:
               raise SystemExit(f"snapshot artifact provenance check failed: {mismatches}")
@@ -150,7 +150,7 @@ jobs:
             exit 1
           fi
           echo "snapshot_repository_ref=${snapshot_repository_ref}" >> "${GITHUB_OUTPUT}"
-          gh api "/repos/QuantStrategyLab/UsEquitySnapshotPipelines/actions/artifacts/${artifact_id}/zip" \
+          gh api "/repos/QuantStrategyLab/QuantResearch/actions/artifacts/${artifact_id}/zip" \
             > "${RUNNER_TEMP}/snapshot-artifact.zip"
           python - <<'PY'
           import os
@@ -170,7 +170,7 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback }}
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          repository: QuantStrategyLab/UsEquitySnapshotPipelines
+          repository: QuantStrategyLab/QuantResearch
           ref: ${{ steps.snapshot-input.outputs.snapshot_repository_ref }}
           token: ${{ steps.app_token.outputs.token }}
           path: external/app-checkout-proof
@@ -235,7 +235,7 @@ jobs:
               returns_output = (
                   bundle_root
                   / "external"
-                  / "UsEquitySnapshotPipelines"
+                  / "QuantResearch"
                   / "data"
                   / "output"
                   / profile
@@ -282,8 +282,8 @@ jobs:
       strategy_domain: us_equity
       caller_event_name: ${{ github.event_name }}
       caller_pr_head_repository: ${{ github.event.pull_request.head.repo.full_name || '' }}
-      snapshot_repository: QuantStrategyLab/UsEquitySnapshotPipelines
-      snapshot_checkout_path: external/UsEquitySnapshotPipelines
+      snapshot_repository: QuantStrategyLab/QuantResearch
+      snapshot_checkout_path: external/QuantResearch
       snapshot_repository_ref: ${{ needs.preflight_backtests.outputs.snapshot_repository_ref }}
       ai_service_url: ${{ vars.AI_SERVICE_URL }}
       ai_service_audience: ${{ vars.AI_SERVICE_AUDIENCE }}

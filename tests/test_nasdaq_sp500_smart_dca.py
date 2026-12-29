@@ -5,9 +5,9 @@ import pytest
 
 from quant_platform_kit.common.models import PortfolioSnapshot, Position
 from quant_platform_kit.common.strategy_contracts import StrategyContext
-from us_equity_strategies import get_strategy_definition, get_strategy_entrypoint
-from us_equity_strategies.manifests import nasdaq_sp500_smart_dca_manifest
-from us_equity_strategies.strategies.nasdaq_sp500_smart_dca import build_rebalance_plan
+from quant_strategies import get_strategy_definition, get_strategy_entrypoint
+from quant_strategies.manifests import nasdaq_sp500_smart_dca_manifest
+from quant_strategies.strategies.nasdaq_sp500_smart_dca import build_rebalance_plan
 
 
 def _series(values) -> pd.Series:
@@ -421,7 +421,7 @@ def test_smart_dca_entrypoint_applies_platform_reserved_cash_floor() -> None:
 
 
 def test_entrypoint_forwards_prefetched_market_history() -> None:
-    from us_equity_strategies.entrypoints import evaluate_nasdaq_sp500_smart_dca
+    from quant_strategies.entrypoints import evaluate_nasdaq_sp500_smart_dca
 
     def unavailable_history(_client, _symbol):
         raise AssertionError("entrypoint prefetch should avoid market_history callable")

@@ -1,6 +1,6 @@
 # Security Policy
 
-Thanks for helping keep `UsEquityStrategies` safe.
+Thanks for helping keep `QuantStrategies` safe.
 
 This repository is part of a shared strategy package. Please do **not** open a public issue for vulnerabilities involving credentials, broker access, cloud resources, order execution, or secret material.
 

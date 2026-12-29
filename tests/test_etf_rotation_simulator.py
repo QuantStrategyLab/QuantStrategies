@@ -6,7 +6,7 @@ from functools import reduce
 import pandas as pd
 import pytest
 
-from us_equity_strategies.backtest import etf_rotation_simulator as simulator
+from quant_strategies.backtest import etf_rotation_simulator as simulator
 
 
 def _history(dates, **prices):

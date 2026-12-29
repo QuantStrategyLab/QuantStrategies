@@ -11,15 +11,15 @@ from unittest.mock import patch
 
 import pandas as pd
 
-from us_equity_strategies.backtest.orchestrator_runner import (
+from quant_strategies.backtest.orchestrator_runner import (
     SUPPORTED_PROFILES,
     UsEquityComboBacktestRunner,
     UsEtfRotationBacktestRunner,
     build_backtest_runner,
     _metrics_to_backtest_result,
 )
-from us_equity_strategies.strategies.global_etf_rotation import DEFAULT_MIN_HISTORY_DAYS, PROFILE_NAME
-from us_equity_strategies.strategies.us_equity_combo import PROFILE_NAME as US_EQUITY_COMBO_PROFILE
+from quant_strategies.strategies.global_etf_rotation import DEFAULT_MIN_HISTORY_DAYS, PROFILE_NAME
+from quant_strategies.strategies.us_equity_combo import PROFILE_NAME as US_EQUITY_COMBO_PROFILE
 
 
 class UsEtfRotationBacktestRunnerTests(unittest.TestCase):
@@ -30,7 +30,7 @@ class UsEtfRotationBacktestRunnerTests(unittest.TestCase):
 
     def test_absolute_volatility_real_runner_and_default_parity(self):
         import numpy as np
-        from us_equity_strategies.research.global_etf_absolute_volatility import build_research_target_weights
+        from quant_strategies.research.global_etf_absolute_volatility import build_research_target_weights
 
         dates = pd.bdate_range("2022-01-03", periods=520)
         rows = []
@@ -53,7 +53,7 @@ class UsEtfRotationBacktestRunnerTests(unittest.TestCase):
             return result
 
         enabled = UsEtfRotationBacktestRunner(market_history=frame)
-        with patch("us_equity_strategies.research.global_etf_absolute_volatility.build_research_target_weights", side_effect=record):
+        with patch("quant_strategies.research.global_etf_absolute_volatility.build_research_target_weights", side_effect=record):
             result = enabled.run(PROFILE_NAME, {**params, "research_absolute_volatility": True})
         self.assertTrue(result.params["research_absolute_volatility"])
         self.assertEqual(result.params["research_volatility_window"], 126)
@@ -96,7 +96,7 @@ class UsEtfRotationBacktestRunnerTests(unittest.TestCase):
     def test_run_forwards_strategy_params_to_global_signal(self) -> None:
         runner = UsEtfRotationBacktestRunner(synthetic_days=500)
         with patch(
-            "us_equity_strategies.backtest.orchestrator_runner.run_etf_rotation_backtest"
+            "quant_strategies.backtest.orchestrator_runner.run_etf_rotation_backtest"
         ) as backtest:
             backtest.return_value.daily_returns = pd.Series(dtype=float)
             result = runner.run(

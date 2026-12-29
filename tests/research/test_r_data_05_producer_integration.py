@@ -10,11 +10,11 @@ import socket
 
 import pytest
 
-from us_equity_strategies.research import bayesian_kelly as b4
-from us_equity_strategies.research import portfolio_kelly_walk_forward as fit
-from us_equity_strategies.research import rs04_netting_candidate as caller
-from us_equity_strategies.research.pit_session_inputs import session_payload_digests
-from us_equity_strategies.research.trial_inventory import read_trial_inventory
+from quant_strategies.research import bayesian_kelly as b4
+from quant_strategies.research import portfolio_kelly_walk_forward as fit
+from quant_strategies.research import rs04_netting_candidate as caller
+from quant_strategies.research.pit_session_inputs import session_payload_digests
+from quant_strategies.research.trial_inventory import read_trial_inventory
 from test_r_data_foundation import _provenance
 from test_rs04_netting_candidate import (
     R1_FEE_RESERVE_POLICY, r1_mechanism_fixture, requires_security_netting,

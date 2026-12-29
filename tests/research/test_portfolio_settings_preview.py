@@ -8,7 +8,7 @@ import unittest
 
 from test_funded_portfolio_preview import funded_fixture
 from test_auto_portfolio_preview import ROOT
-from us_equity_strategies.research.portfolio_settings_preview import preview_portfolio_settings,portfolio_settings_capabilities
+from quant_strategies.research.portfolio_settings_preview import preview_portfolio_settings,portfolio_settings_capabilities
 
 
 def request_fixture(mode='simple', **overrides):
@@ -242,7 +242,7 @@ class SettingsModeTests(unittest.TestCase):
         self.assertEqual(sum(out['requested_preview']['draft_settings']['strategy_weights'].values()),0.)
 
     def test_stricter_existing_cash_floor_remains_binding(self):
-        from us_equity_strategies.research.cvar_exposure_constraint import ExposureCap
+        from quant_strategies.research.cvar_exposure_constraint import ExposureCap
         p=funded_fixture();risk=p['risk_inputs'];hard=risk['hard_policy']
         risk['hard_policy']=replace(hard,caps=hard.caps+(ExposureCap({'A':1.,'B':1.},.01,'POST_FEE'),))
         out=self.preview(request_fixture('advanced',cash_floor_ratio=.1),p)
@@ -266,7 +266,7 @@ class SettingsModeTests(unittest.TestCase):
 
     def test_preview_does_not_fit_or_start_a_return_path_evaluator(self):
         from unittest.mock import patch
-        with patch('us_equity_strategies.research.portfolio_kelly_walk_forward.fit_portfolio_kelly',side_effect=AssertionError('fitting forbidden')):
+        with patch('quant_strategies.research.portfolio_kelly_walk_forward.fit_portfolio_kelly',side_effect=AssertionError('fitting forbidden')):
             self.assertEqual(self.preview()['status'],'READY_SYNTHETIC_SETTINGS_PREVIEW')
 
     def test_preference_parameters_are_bound_in_model_hash(self):

@@ -14,7 +14,7 @@ NOW = datetime(2026, 11, 3, tzinfo=timezone.utc)
 
 
 def case(family):
-    api = import_module("us_equity_strategies.buy_and_hold")
+    api = import_module("quant_strategies.buy_and_hold")
     candidate = "QQQ" if family == FAMILIES[0] else "SPY"
     instrument = api.InstrumentBinding(
         candidate=candidate, symbol=candidate, identity="synthetic-contract",
@@ -56,7 +56,7 @@ def case(family):
 
 
 def plan(inputs):
-    api = import_module("us_equity_strategies.buy_and_hold")
+    api = import_module("quant_strategies.buy_and_hold")
     return api.plan_buy_and_hold(**inputs)
 
 
@@ -313,13 +313,13 @@ def test_lot_minimum_notional_and_fee_bounds(family):
 @pytest.mark.parametrize("family", FAMILIES)
 def test_preview_catalog_has_no_platform_or_rollout_activation(family):
     api, inputs = case(family)
-    from us_equity_strategies.catalog import (
+    from quant_strategies.catalog import (
         get_strategy_definition, get_strategy_entrypoint, get_strategy_metadata,
         get_runtime_enabled_profiles, get_qmt_rollout_allowlist,
     )
-    from us_equity_strategies.manifests.buy_and_hold import MANIFESTS
-    from us_equity_strategies.runtime_adapters import get_platform_runtime_adapter
-    from us_equity_strategies.runtime_allowlist import get_runtime_selectable_profiles
+    from quant_strategies.manifests.buy_and_hold import MANIFESTS
+    from quant_strategies.runtime_adapters import get_platform_runtime_adapter
+    from quant_strategies.runtime_allowlist import get_runtime_selectable_profiles
     definition = get_strategy_definition(family)
     assert definition.supported_platforms == frozenset()
     assert definition.default_config["selected_instrument"] is None

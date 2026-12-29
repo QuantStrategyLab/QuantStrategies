@@ -9,8 +9,8 @@ import unittest
 
 from quant_platform_kit.cloud.local_provider import LocalObjectStore
 
-from us_equity_strategies.research.auto_portfolio_account import digest
-from us_equity_strategies.research.portfolio_event_journal import (
+from quant_strategies.research.auto_portfolio_account import digest
+from quant_strategies.research.portfolio_event_journal import (
     PortfolioEventJournal, build_event_record, validate_event_chain,
 )
 

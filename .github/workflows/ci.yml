@@ -42,7 +42,7 @@ jobs:
           from quant_platform_kit.strategy_lifecycle.contracts import ResearchLedgerEvent
 
           expected = {
-              "quant-platform-kit": "52adab68d6109cf93941ae21a39914cfa37e00e3",
+              "quant-platform-kit": "115da9ff6f3d95fd7eca890408119ed0a3ad9b03",
           }
           for name, sha in expected.items():
               provenance = json.loads(distribution(name).read_text("direct_url.json"))
@@ -71,7 +71,7 @@ jobs:
           PYTHONPATH=src python -m pytest -q tests --ignore=tests/research/test_rs04_mechanism_comparison.py --cov --cov-report=term --cov-report=xml
 
   research-stats-integration:
-    # Research-only integration for us_equity_strategies.research.trial_overfitting_report
+    # Research-only integration for quant_strategies.research.trial_overfitting_report
     # and fractional_kelly_walk_forward (RS-04).
     # This job alone overlays a newer QPK that provides quant_platform_kit.research_stats.
     # The package pin in pyproject.toml / qsl.toml is NOT changed; production installs

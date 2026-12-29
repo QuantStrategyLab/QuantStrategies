@@ -8,7 +8,7 @@ from datetime import date
 
 import pytest
 
-from us_equity_strategies.research.security_netting_runner import NettingSession, run_offline_security_netting
+from quant_strategies.research.security_netting_runner import NettingSession, run_offline_security_netting
 
 try:
     AVAILABLE = importlib.util.find_spec("quant_platform_kit.research_stats.security_netting") is not None
@@ -166,7 +166,7 @@ def test_missing_compounding_capability_never_falls_back(monkeypatch):
 def test_next_close_matches_existing_etf_timing_with_zero_costs():
     import pandas as pd
     from quant_platform_kit.research_stats.security_netting import SecurityNettingSpec
-    from us_equity_strategies.backtest.etf_rotation_simulator import (
+    from quant_strategies.backtest.etf_rotation_simulator import (
         UsRotationBacktestConfig,
         run_etf_rotation_backtest,
     )

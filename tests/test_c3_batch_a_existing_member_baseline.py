@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from us_equity_strategies.research.batch_a_member_pack import (
+from quant_strategies.research.batch_a_member_pack import (
     CASH_RETURN_POLICY,
     frozen_cost_model_digest,
 )
-from us_equity_strategies.research.c3_batch_a_existing_member_baseline import (
+from quant_strategies.research.c3_batch_a_existing_member_baseline import (
     EVIDENCE_SCOPE,
     MEMBER_COST_SCENARIO,
     REQUIRED_MEMBER_IDS,
@@ -538,8 +538,8 @@ def historical_sources(tmp_path: Path):
     """Generated protocol data only; never financial or calendar evidence."""
     import runpy
 
-    from us_equity_strategies.research.batch_a_dataset import load_price_snapshot_v2
-    from us_equity_strategies.research.batch_a_member_pack import materialize_batch_a_member_pack
+    from quant_strategies.research.batch_a_dataset import load_price_snapshot_v2
+    from quant_strategies.research.batch_a_member_pack import materialize_batch_a_member_pack
 
     fixture = runpy.run_path(str(Path(__file__).with_name("test_batch_a_v2_contracts.py")))
     dates = fixture["_dates"](240)
@@ -558,7 +558,7 @@ def historical_sources(tmp_path: Path):
 
 
 def _historical_result(sources):
-    from us_equity_strategies.research.c3_batch_a_existing_member_baseline import (
+    from quant_strategies.research.c3_batch_a_existing_member_baseline import (
         report_historical_batch_a_baselines,
     )
 
@@ -641,7 +641,7 @@ def test_historical_cli_requires_original_object_identity(historical_sources, ca
 
 
 def test_historical_cli_refuses_failed_fee_path_atomically(historical_sources, capsys, monkeypatch):
-    from us_equity_strategies.research import c3_self_financing_combo_ledger as ledger_module
+    from quant_strategies.research import c3_self_financing_combo_ledger as ledger_module
 
     original = ledger_module.build_historical_self_financing_ledger
 
@@ -658,7 +658,7 @@ def test_historical_cli_refuses_failed_fee_path_atomically(historical_sources, c
 
 
 def test_historical_refuses_unbound_contract_pack_and_nonfinite_rates(historical_sources):
-    from us_equity_strategies.research.c3_batch_a_existing_member_baseline import (
+    from quant_strategies.research.c3_batch_a_existing_member_baseline import (
         report_historical_batch_a_baselines,
     )
 
@@ -714,7 +714,7 @@ def test_unified_flag_requires_historical_mode_before_input_read(tmp_path, capsy
 
 
 def test_unified_capability_refused_before_private_input_read(tmp_path, capsys, monkeypatch):
-    from us_equity_strategies.research import tqqq_core_trial_journal as journal
+    from quant_strategies.research import tqqq_core_trial_journal as journal
     original = importlib.import_module
 
     def missing(name, *args, **kwargs):
@@ -732,7 +732,7 @@ def test_unified_capability_refused_before_private_input_read(tmp_path, capsys, 
 
 
 def test_unified_cli_uses_actual_selected_net_returns_and_preserves_legacy(historical_sources, capsys, monkeypatch):
-    from us_equity_strategies.research import tqqq_core_trial_journal as journal
+    from quant_strategies.research import tqqq_core_trial_journal as journal
     builder = _unified_capability()
     baseline = json.loads(json.dumps(_historical_result(historical_sources)))
     before = {p: p.read_bytes() for p in historical_sources[0].rglob("*") if p.is_file()}
@@ -790,7 +790,7 @@ def test_unified_cli_uses_actual_selected_net_returns_and_preserves_legacy(histo
 
 def test_unified_missing_outcome_flag_refuses_old_builder_before_read(tmp_path, capsys, monkeypatch):
     from types import SimpleNamespace
-    from us_equity_strategies.research import tqqq_core_trial_journal as journal
+    from quant_strategies.research import tqqq_core_trial_journal as journal
     original = importlib.import_module
 
     def old_builder(net_returns):
@@ -811,7 +811,7 @@ def test_unified_missing_outcome_flag_refuses_old_builder_before_read(tmp_path, 
 
 
 def test_unified_default_does_not_require_or_import_new_capability(historical_sources, capsys, monkeypatch):
-    from us_equity_strategies.research import tqqq_core_trial_journal as journal
+    from quant_strategies.research import tqqq_core_trial_journal as journal
     expected = json.loads(json.dumps(_historical_result(historical_sources)))
     monkeypatch.setattr(journal, "_unified_net_report_builder",
                         lambda: pytest.fail("default report touched new optional capability"))
@@ -848,7 +848,7 @@ def _unified_hand_ledger(navs):
     ((100.0, 100.0, 100.0), ("no_nonzero_observations", "no_loss_observations", "no_loss_observations", 0.0)),
 ])
 def test_unified_hand_math_and_known_zero_distinct_from_unknown(navs, expected):
-    from us_equity_strategies.research.tqqq_core_trial_journal import compute_historical_research_metrics
+    from quant_strategies.research.tqqq_core_trial_journal import compute_historical_research_metrics
     ledger = _unified_hand_ledger(navs)
     kwargs = {"input_binding": {"schema": "qsl.batch-a-historical-input-binding.v1", "pack_digest": "a" * 64},
               "annual_risk_free_rate": 0.252, "annual_minimum_acceptable_return": 0.504,
@@ -881,7 +881,7 @@ def test_unified_hand_math_and_known_zero_distinct_from_unknown(navs, expected):
 
 
 def test_unified_exact_window_retains_return_count_and_does_not_add_initial_mark():
-    from us_equity_strategies.research.tqqq_core_trial_journal import compute_historical_research_metrics
+    from quant_strategies.research.tqqq_core_trial_journal import compute_historical_research_metrics
     ledger = _unified_hand_ledger((100.0, 90.0, 90.0, 108.0))
     kwargs = {"input_binding": {"schema": "qsl.batch-a-historical-input-binding.v1", "pack_digest": "a" * 64},
               "annual_risk_free_rate": 0.0, "annual_minimum_acceptable_return": 0.0,
@@ -903,7 +903,7 @@ def test_unified_exact_window_retains_return_count_and_does_not_add_initial_mark
 
 @pytest.mark.parametrize("value", [None, 1, "true"])
 def test_unified_api_requires_explicit_boolean_before_source_replay(value):
-    from us_equity_strategies.research.c3_batch_a_existing_member_baseline import report_historical_batch_a_baselines
+    from quant_strategies.research.c3_batch_a_existing_member_baseline import report_historical_batch_a_baselines
     with pytest.raises(ValueError, match="^UNIFIED_NET_REPORT_OPT_IN_INVALID$"):
         report_historical_batch_a_baselines(frozen_member_pack={}, soxl_snapshot=None, tqqq_snapshot=None,
                                           annual_risk_free_rate=0.0, annual_minimum_acceptable_return=0.0,
@@ -939,7 +939,7 @@ def test_net_path_flag_requires_historical_mode_before_input_read(tmp_path, caps
 @pytest.mark.parametrize("missing_kind", ["missing_module", "missing_builder"])
 def test_net_path_capability_refused_before_input_read(tmp_path, capsys, monkeypatch, missing_kind):
     from types import SimpleNamespace
-    from us_equity_strategies.research import tqqq_core_trial_journal as journal
+    from quant_strategies.research import tqqq_core_trial_journal as journal
     original = importlib.import_module
     name = "quant_platform_kit.research_stats.net_path_diagnostics"
 
@@ -960,7 +960,7 @@ def test_net_path_capability_refused_before_input_read(tmp_path, capsys, monkeyp
 
 
 def test_net_path_default_is_lazy_and_preserves_existing_report(historical_sources, capsys, monkeypatch):
-    from us_equity_strategies.research import tqqq_core_trial_journal as journal
+    from quant_strategies.research import tqqq_core_trial_journal as journal
     expected = json.loads(json.dumps(_historical_result(historical_sources)))
     monkeypatch.setattr(journal, "_net_path_diagnostics_builder",
                         lambda: pytest.fail("default touched optional net-path capability"))
@@ -971,7 +971,7 @@ def test_net_path_default_is_lazy_and_preserves_existing_report(historical_sourc
 
 
 def test_net_path_actual_cli_31_books_selected_returns_and_legacy_preserved(historical_sources, capsys, monkeypatch):
-    from us_equity_strategies.research import tqqq_core_trial_journal as journal
+    from quant_strategies.research import tqqq_core_trial_journal as journal
     builder = _net_path_capability()
     baseline = json.loads(json.dumps(_historical_result(historical_sources)))
     before = {p: p.read_bytes() for p in historical_sources[0].rglob("*") if p.is_file()}
@@ -1022,7 +1022,7 @@ def test_net_path_actual_cli_31_books_selected_returns_and_legacy_preserved(hist
     ((100.0, 150.0, 75.0, 75.0, 150.0), (2, 3, 0, 1, False)),
 ])
 def test_net_path_hand_math_and_censoring(navs, expected):
-    from us_equity_strategies.research.tqqq_core_trial_journal import compute_historical_research_metrics
+    from quant_strategies.research.tqqq_core_trial_journal import compute_historical_research_metrics
     ledger = _unified_hand_ledger(navs)
     kwargs = {"input_binding": {"schema": "qsl.batch-a-historical-input-binding.v1", "pack_digest": "a" * 64},
               "annual_risk_free_rate": 0.0, "annual_minimum_acceptable_return": 0.0,
@@ -1050,7 +1050,7 @@ def test_net_path_hand_math_and_censoring(navs, expected):
 
 
 def test_net_path_exact_window_does_not_reconstruct_pre_window_peak():
-    from us_equity_strategies.research.tqqq_core_trial_journal import compute_historical_research_metrics
+    from quant_strategies.research.tqqq_core_trial_journal import compute_historical_research_metrics
     ledger = _unified_hand_ledger((100.0, 50.0, 50.0, 100.0))
     kwargs = {"input_binding": {"schema": "qsl.batch-a-historical-input-binding.v1", "pack_digest": "a" * 64},
               "annual_risk_free_rate": 0.0, "annual_minimum_acceptable_return": 0.0,
@@ -1071,7 +1071,7 @@ def test_net_path_exact_window_does_not_reconstruct_pre_window_peak():
 
 @pytest.mark.parametrize("value", [None, 1, "true"])
 def test_net_path_api_requires_explicit_boolean_before_replay(value):
-    from us_equity_strategies.research.c3_batch_a_existing_member_baseline import report_historical_batch_a_baselines
+    from quant_strategies.research.c3_batch_a_existing_member_baseline import report_historical_batch_a_baselines
     with pytest.raises(ValueError, match="^NET_PATH_DIAGNOSTICS_OPT_IN_INVALID$"):
         report_historical_batch_a_baselines(frozen_member_pack={}, soxl_snapshot=None, tqqq_snapshot=None,
                                           annual_risk_free_rate=0.0, annual_minimum_acceptable_return=0.0,

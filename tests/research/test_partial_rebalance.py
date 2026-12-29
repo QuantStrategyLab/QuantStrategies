@@ -7,7 +7,7 @@ import unittest
 from copy import deepcopy
 from fractions import Fraction as F
 
-from us_equity_strategies.research.partial_rebalance import (
+from quant_strategies.research.partial_rebalance import (
     HardPolicyContext,
     SecurityPolicy,
     decide_partial_rebalance,
@@ -439,7 +439,7 @@ if __name__ == '__main__':
 
 class RetrospectivePolicyAdmissionTests(unittest.TestCase):
     def context(self, **changes):
-        from us_equity_strategies.research.partial_rebalance import RetrospectivePolicyContext
+        from quant_strategies.research.partial_rebalance import RetrospectivePolicyContext
         values = dataclasses.asdict(policy())
         values['securities'] = policy().securities
         values.update(scope='RS04:TQQQ', exact_source=values['source'],
@@ -480,7 +480,7 @@ class RetrospectivePolicyAdmissionTests(unittest.TestCase):
 
 class NoPluginCoreSourcePolicyTests(unittest.TestCase):
     def context(self):
-        from us_equity_strategies.research.partial_rebalance import (
+        from quant_strategies.research.partial_rebalance import (
             NoPluginCorePolicyContext, CORE_ONLY_MAPPING_SHA256, CORE_ONLY_CONFIG_SHA256, CORE_ONLY_SOURCE_SHA256)
         return NoPluginCorePolicyContext('TQQQ','artificial-source','REAL_ARCHIVED_RAW_ACTIONS','a'*64,
             CORE_ONLY_MAPPING_SHA256, CORE_ONLY_CONFIG_SHA256,tuple(sorted(CORE_ONLY_SOURCE_SHA256.items())))

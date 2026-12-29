@@ -7,7 +7,7 @@ from fractions import Fraction
 import math
 import unittest
 
-from us_equity_strategies.research.cvar_exposure_constraint import (
+from quant_strategies.research.cvar_exposure_constraint import (
     ENDPOINT,
     Action,
     ApprovedAnchor,

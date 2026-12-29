@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from quant_platform_kit.common.strategy_contracts import StrategyContext
 
-from us_equity_strategies.entrypoints._common import (
+from quant_strategies.entrypoints._common import (
     apply_market_regime_control_to_weights as _apply_market_regime_control_to_weights,
 )
 
@@ -220,7 +220,7 @@ def test_invalid_scalar_makes_authorized_decision_non_actionable() -> None:
 
 def test_global_etf_real_entrypoint_preserves_zero_and_invalid_is_no_execute() -> None:
     from unittest.mock import patch
-    from us_equity_strategies import get_strategy_entrypoint
+    from quant_strategies import get_strategy_entrypoint
     from tests.test_entrypoints import _global_etf_snapshot
 
     for scalar in (0, float('nan')):
@@ -233,9 +233,9 @@ def test_global_etf_real_entrypoint_preserves_zero_and_invalid_is_no_execute() -
                             'market_regime_control_expected': _binding(_market_regime_payload('risk_reduced', scalar)) if scalar == 0 else None},
             artifacts={'market_regime_control': _market_regime_payload('risk_reduced', scalar)},
         )
-        with patch('us_equity_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
+        with patch('quant_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
                    return_value=({'SMH': 0.8, 'BIL': 0.2}, '', False, '')), patch(
-                'us_equity_strategies.entrypoints.apply_risk_gate', side_effect=lambda decision, **kwargs: decision):
+                'quant_strategies.entrypoints.apply_risk_gate', side_effect=lambda decision, **kwargs: decision):
             decision = get_strategy_entrypoint('global_etf_rotation').evaluate(ctx)
         if scalar == 0:
             assert {p.symbol: p.target_weight for p in decision.positions} == {'BIL': 1.0, 'SMH': 0.0}
@@ -247,7 +247,7 @@ def test_global_etf_real_entrypoint_preserves_zero_and_invalid_is_no_execute() -
 def test_global_etf_observer_fails_closed_when_plugin_retired() -> None:
     import sys
     from unittest.mock import patch
-    from us_equity_strategies import get_strategy_entrypoint
+    from quant_strategies import get_strategy_entrypoint
     from tests.test_entrypoints import _global_etf_snapshot
 
     producer = {'repo': 'QuantStrategyLab/QuantStrategyPlugins', 'revision': 'a' * 40,
@@ -266,9 +266,9 @@ def test_global_etf_observer_fails_closed_when_plugin_retired() -> None:
             runtime_config={**base_cfg, **cfg_extra},
         )
         with patch.dict(sys.modules, {'quant_strategy_plugins': None, 'quant_strategy_plugins.plugin_signal_envelope_v2': None}), patch(
-                'us_equity_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
+                'quant_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
                 return_value=({'SMH': 0.8, 'BIL': 0.2}, '', False, '')), patch(
-                'us_equity_strategies.entrypoints.apply_risk_gate', side_effect=lambda decision, **kwargs: decision):
+                'quant_strategies.entrypoints.apply_risk_gate', side_effect=lambda decision, **kwargs: decision):
             return get_strategy_entrypoint('global_etf_rotation').evaluate(ctx)
 
     baseline = run_eval({})
@@ -288,7 +288,7 @@ def test_global_etf_observer_receipt_is_read_only_and_bound() -> None:
     import sys
     import types
     from unittest.mock import patch
-    from us_equity_strategies import get_strategy_entrypoint
+    from quant_strategies import get_strategy_entrypoint
     from tests.test_entrypoints import _global_etf_snapshot
 
     def payload_sha256(payload):
@@ -338,9 +338,9 @@ def test_global_etf_observer_receipt_is_read_only_and_bound() -> None:
             runtime_config={'translator': lambda key, **kwargs: key, 'income_layer_enabled': False,
                 'qqq_observer_expected_binding': binding})
         with patch.dict(sys.modules, {'quant_strategy_plugins': stub_pkg, 'quant_strategy_plugins.plugin_signal_envelope_v2': stub_mod}), patch(
-                'us_equity_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
+                'quant_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
                 return_value=({'SMH': 0.8, 'BIL': 0.2}, '', False, '')), patch(
-                'us_equity_strategies.entrypoints.apply_risk_gate', side_effect=lambda decision, **kwargs: decision):
+                'quant_strategies.entrypoints.apply_risk_gate', side_effect=lambda decision, **kwargs: decision):
             return get_strategy_entrypoint('global_etf_rotation').evaluate(ctx)
     accepted = evaluate(signal)
     missing_digest = evaluate(signal, omit_digest=True)
@@ -377,7 +377,7 @@ def test_v1_requires_independent_matching_unexpired_binding() -> None:
 def test_global_etf_snapshot_excludes_future_late_and_revised_data() -> None:
     import pandas as pd
     from tests.test_entrypoints import _global_etf_snapshot
-    from us_equity_strategies.strategies.global_etf_rotation import compute_signals_from_feature_snapshot
+    from quant_strategies.strategies.global_etf_rotation import compute_signals_from_feature_snapshot
     base = _global_etf_snapshot()
     for column in ('available_at', 'received_at', 'revised_at'):
         base[column] = '2026-03-30T12:00:00Z'
@@ -395,7 +395,7 @@ def test_global_etf_snapshot_excludes_future_late_and_revised_data() -> None:
 
 def test_global_etf_emergency_survives_invalid_plugin_binding() -> None:
     from unittest.mock import patch
-    from us_equity_strategies import get_strategy_entrypoint
+    from quant_strategies import get_strategy_entrypoint
     from tests.test_entrypoints import _global_etf_snapshot
 
     ctx = StrategyContext(
@@ -405,9 +405,9 @@ def test_global_etf_emergency_survives_invalid_plugin_binding() -> None:
                         'market_regime_control_enabled': True},
         artifacts={'market_regime_control': _market_regime_payload('risk_off', 0)},
     )
-    with patch('us_equity_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
+    with patch('quant_strategies.entrypoints.legacy_global_etf_rotation.compute_signals_from_feature_snapshot',
                return_value=({'BIL': 1.0}, '', True, '')), patch(
-            'us_equity_strategies.entrypoints.apply_risk_gate', side_effect=lambda decision, **kwargs: decision):
+            'quant_strategies.entrypoints.apply_risk_gate', side_effect=lambda decision, **kwargs: decision):
         decision = get_strategy_entrypoint('global_etf_rotation').evaluate(ctx)
     assert decision.diagnostics['market_regime_control_binding_valid'] is False
     assert 'emergency' in decision.risk_flags

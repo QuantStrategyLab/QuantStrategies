@@ -3,7 +3,7 @@ from datetime import date
 
 import pytest
 
-from us_equity_strategies.research.rs04_b3_cloud import (
+from quant_strategies.research.rs04_b3_cloud import (
     RS04_ARCHIVE_SHA256, cloud_report, input_root, inspect_manifest, walk_forward_plan,
 )
 
@@ -100,11 +100,11 @@ def test_synthetic_failure_blocks_cloud_reads_and_is_not_reported_as_auth_failur
 
 def test_native_reader_cannot_run_on_mac_even_with_inherited_ci_environment(monkeypatch):
     import pytest
-    import us_equity_strategies.research.rs04_b3_cloud as module
+    import quant_strategies.research.rs04_b3_cloud as module
     monkeypatch.setattr(module.platform, "system", lambda: "Darwin")
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
     monkeypatch.setenv("RUNNER_OS", "Linux")
-    monkeypatch.setenv("GITHUB_REPOSITORY", "QuantStrategyLab/UsEquityStrategies")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "QuantStrategyLab/QuantStrategies")
     monkeypatch.setenv("GITHUB_REF", "refs/heads/main")
     monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
     with pytest.raises(ValueError, match="CLOUD_ONLY"):
@@ -151,7 +151,7 @@ def test_invalid_configured_root_is_rejected_before_a_reader_call(monkeypatch, r
 
 
 def test_native_reader_rejects_another_root_before_subprocess(monkeypatch):
-    import us_equity_strategies.research.rs04_b3_cloud as module
+    import quant_strategies.research.rs04_b3_cloud as module
     monkeypatch.setenv("RS04_INPUT_ROOT", "gs://synthetic-study-inputs/research/v2/input/")
     monkeypatch.setattr(module, "_cloud_environment", lambda: True)
 

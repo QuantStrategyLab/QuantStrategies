@@ -13,10 +13,10 @@ from datetime import date, timedelta
 
 import pytest
 
-from us_equity_strategies.research import b1_b2_rs04_preparation as prep
-from us_equity_strategies.research import kelly_core_return_generator as gen
-from us_equity_strategies.research import kelly_private_runner as runner
-from us_equity_strategies.research.fractional_kelly_walk_forward import _scaled_path
+from quant_strategies.research import b1_b2_rs04_preparation as prep
+from quant_strategies.research import kelly_core_return_generator as gen
+from quant_strategies.research import kelly_private_runner as runner
+from quant_strategies.research.fractional_kelly_walk_forward import _scaled_path
 
 
 def _has_execution_models():
@@ -142,7 +142,7 @@ def test_approved_subset_rejects_added_missing_or_duplicate_candidates(field, ro
 
 
 @pytest.mark.parametrize("field,value", [
-    ("repository", "other/UsEquityStrategies"), ("contract_path", "recommendation.md"),
+    ("repository", "other/QuantStrategies"), ("contract_path", "recommendation.md"),
     ("contract_blob", "0" * 40), ("approval_date", "2026-10-11"),
     ("decisions", ("D03", "D04", "D06", "D08")), ("scope", "live_plugins_as_live"),
 ])
@@ -478,7 +478,7 @@ def test_outer_traded_notional_stays_a_different_role_from_inner_fills():
 def test_three_timings_terminal_fill_and_no_weight_feedback():
     from quant_platform_kit.research_stats.execution_models import CostModel
 
-    from us_equity_strategies.research.execution_model_adapter import (
+    from quant_strategies.research.execution_model_adapter import (
         compare_execution_timings,
         replay_targets,
     )

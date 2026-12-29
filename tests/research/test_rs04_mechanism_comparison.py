@@ -4,7 +4,7 @@ import unittest
 from dataclasses import replace
 from statistics import variance
 
-from us_equity_strategies.research.rs04_mechanism_comparison import (
+from quant_strategies.research.rs04_mechanism_comparison import (
     CORE_TARGETS, ROWS, Fixture, budget_target, combine_targets, comparison_sessions,
     run_candidate, synthetic_panel,
 )

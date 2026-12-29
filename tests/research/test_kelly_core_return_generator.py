@@ -14,9 +14,9 @@ from datetime import date, timedelta
 
 import pytest
 
-from us_equity_strategies.research import fractional_kelly_preregistration as prereg
-from us_equity_strategies.research import kelly_core_return_generator as gen
-from us_equity_strategies.research import kelly_private_runner as runner
+from quant_strategies.research import fractional_kelly_preregistration as prereg
+from quant_strategies.research import kelly_core_return_generator as gen
+from quant_strategies.research import kelly_private_runner as runner
 
 REQUIRE_QPK_STATS = os.environ.get("UES_REQUIRE_QPK_RESEARCH_STATS") == "1"
 
@@ -142,7 +142,7 @@ def test_close_fill_costs_use_pre_fill_nav_once_and_preserve_window():
 @requires_execution_models
 def test_close_fill_measurement_changes_neither_gross_state_nor_default_wire():
     from quant_platform_kit.research_stats.execution_models import CostModel
-    from us_equity_strategies.research.execution_model_adapter import replay_targets
+    from quant_strategies.research.execution_model_adapter import replay_targets
 
     path = _close_fill_path((.5, .5, 0.0, 1.0), (0.0, 0.0, 120 / 100 - 1, 0.0))
     before = dataclasses.asdict(path)
@@ -209,8 +209,8 @@ def test_replay_fails_closed_after_warmup():
 
 
 def test_no_plugin_overrides_match_live_config_keys():
-    from us_equity_strategies.manifests import soxl_soxx_trend_income_manifest, tqqq_growth_income_manifest
-    from us_equity_strategies.strategies import soxl_soxx_trend_income, tqqq_growth_income
+    from quant_strategies.manifests import soxl_soxx_trend_income_manifest, tqqq_growth_income_manifest
+    from quant_strategies.strategies import soxl_soxx_trend_income, tqqq_growth_income
     for overrides, manifest, fn in (
             (gen.SOXL_NO_PLUGIN_OVERRIDES, soxl_soxx_trend_income_manifest, soxl_soxx_trend_income.build_rebalance_plan),
             (gen.TQQQ_NO_PLUGIN_OVERRIDES, tqqq_growth_income_manifest, tqqq_growth_income.build_rebalance_plan)):

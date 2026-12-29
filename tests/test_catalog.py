@@ -1,8 +1,8 @@
 import unittest
 
 from quant_platform_kit.common.strategies import get_strategy_component_map
-from us_equity_strategies import get_strategy_definitions
-from us_equity_strategies.catalog import (
+from quant_strategies import get_strategy_definitions
+from quant_strategies.catalog import (
     FULL_SHARED_PLATFORM_MATRIX,
     GLOBAL_ETF_ROTATION_PROFILE,
     IBIT_SMART_DCA_PROFILE,
@@ -24,8 +24,8 @@ from us_equity_strategies.catalog import (
     get_strategy_platform_compatibility_map,
     resolve_canonical_profile,
 )
-from us_equity_strategies.income_layer_defaults import INCOME_LAYER_LIVE_VALIDATION_EVIDENCE
-from us_equity_strategies.option_overlay import (
+from quant_strategies.income_layer_defaults import INCOME_LAYER_LIVE_VALIDATION_EVIDENCE
+from quant_strategies.option_overlay import (
     OPTION_OVERLAY_CONFIG_KEYS,
     OPTION_OVERLAY_DEFAULT_CONFIGS,
     OPTION_OVERLAY_RESEARCH_CANDIDATES,
@@ -113,7 +113,7 @@ class CatalogTest(unittest.TestCase):
         signal_module = get_strategy_component_map(definition)["signal_logic"]
         self.assertEqual(
             signal_module.module_path,
-            "us_equity_strategies.strategies.global_etf_rotation",
+            "quant_strategies.strategies.global_etf_rotation",
         )
         self.assertEqual(definition.default_config["sma_period"], 250)
         self.assertTrue(definition.default_config["confidence_weighting_enabled"])
@@ -128,7 +128,7 @@ class CatalogTest(unittest.TestCase):
         allocation_module = get_strategy_component_map(schwab_definition)["allocation"]
         self.assertEqual(
             allocation_module.module_path,
-            "us_equity_strategies.strategies.tqqq_growth_income",
+            "quant_strategies.strategies.tqqq_growth_income",
         )
 
         longbridge_definition = get_strategy_definition("soxl_soxx_trend_income")
@@ -148,7 +148,7 @@ class CatalogTest(unittest.TestCase):
         longbridge_module = get_strategy_component_map(longbridge_definition)["allocation"]
         self.assertEqual(
             longbridge_module.module_path,
-            "us_equity_strategies.strategies.soxl_soxx_trend_income",
+            "quant_strategies.strategies.soxl_soxx_trend_income",
         )
 
         balanced_definition = get_strategy_definition("russell_top50_leader_rotation")
@@ -156,7 +156,7 @@ class CatalogTest(unittest.TestCase):
         balanced_module = get_strategy_component_map(balanced_definition)["signal_logic"]
         self.assertEqual(
             balanced_module.module_path,
-            "us_equity_strategies.strategies.mega_cap_leader_rotation",
+            "quant_strategies.strategies.mega_cap_leader_rotation",
         )
 
         smart_dca_definition = get_strategy_definition("nasdaq_sp500_smart_dca")
@@ -164,7 +164,7 @@ class CatalogTest(unittest.TestCase):
         smart_dca_module = get_strategy_component_map(smart_dca_definition)["allocation"]
         self.assertEqual(
             smart_dca_module.module_path,
-            "us_equity_strategies.strategies.nasdaq_sp500_smart_dca",
+            "quant_strategies.strategies.nasdaq_sp500_smart_dca",
         )
         self.assertEqual(smart_dca_definition.target_mode, "value")
         self.assertEqual(
@@ -177,7 +177,7 @@ class CatalogTest(unittest.TestCase):
         ibit_dca_module = get_strategy_component_map(ibit_dca_definition)["allocation"]
         self.assertEqual(
             ibit_dca_module.module_path,
-            "us_equity_strategies.strategies.ibit_smart_dca",
+            "quant_strategies.strategies.ibit_smart_dca",
         )
         self.assertEqual(ibit_dca_definition.target_mode, "value")
         self.assertEqual(

@@ -5,8 +5,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from us_equity_strategies.research import portfolio_kelly_walk_forward as pw
-from us_equity_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
+from quant_strategies.research import portfolio_kelly_walk_forward as pw
+from quant_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
 
 
 try:
@@ -79,8 +79,8 @@ def no_success(result):
 def test_success_conservation_public_metrics_and_actual_caller_only(tmp_path, monkeypatch):
     import math
     from quant_platform_kit.research_stats import unified_report
-    from us_equity_strategies.research import fractional_kelly_walk_forward as rs04
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import fractional_kelly_walk_forward as rs04
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path)
     calls = []
     fit, replay = pw.fit_portfolio_kelly, runner.run_offline_security_netting
@@ -231,7 +231,7 @@ def test_reject_invalid_fixture_inputs_without_success(tmp_path, change):
 
 
 def test_reject_fee_cash_insufficient_without_weight_reserve(tmp_path, monkeypatch):
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path, bps=1_000_000.)
     observed = []
     original = runner.run_offline_security_netting
@@ -315,7 +315,7 @@ def test_recovery_missing_or_tampered_records_fail_closed(tmp_path, monkeypatch,
 
 
 def test_reject_report_ledger_mismatch_without_success(tmp_path, monkeypatch):
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     original = runner.run_offline_security_netting
 
     def tampered(*args, **kwargs):
@@ -367,7 +367,7 @@ def test_public_sharpe_annualization_on_one_complete_fold(tmp_path):
 
 @pytest.mark.parametrize('field', ['session', 'decision_session', 'final_nav'])
 def test_reject_net_book_session_or_nav_identity(tmp_path, monkeypatch, field):
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     original = runner.run_offline_security_netting
 
     def tampered(*args, **kwargs):
@@ -607,7 +607,7 @@ def test_r2_receipt_exclusive_create_is_immutable(tmp_path):
 def test_r2_followup_rehashed_receipt_cannot_override_records_or_envelope(tmp_path, monkeypatch, change):
     import json
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path)
     first = pw.evaluate_portfolio_kelly_walk_forward(**args)
     assert first['status'] == 'SUCCEEDED'
@@ -649,7 +649,7 @@ def test_r2_followup_rehashed_receipt_cannot_override_records_or_envelope(tmp_pa
 def test_r2_followup_normal_recovery_revalidates_b3_without_replay(tmp_path, monkeypatch, flat):
     from quant_platform_kit.research_stats import unified_report
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path, bps=0. if flat else 100., test_sessions=35 if flat else 5)
     if flat:
         for symbol, rows in args['asset_returns']:
@@ -699,7 +699,7 @@ def test_r2_followup_normal_recovery_revalidates_b3_without_replay(tmp_path, mon
 def test_r2_followup_book_fields_checked_against_authoritative_ledger(tmp_path, monkeypatch, change):
     import json
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path)
     first = pw.evaluate_portfolio_kelly_walk_forward(**args)
     assert first['status'] == 'SUCCEEDED'
@@ -739,7 +739,7 @@ def test_r2_followup_book_fields_checked_against_authoritative_ledger(tmp_path, 
 
 def synthetic_budget(**limits):
     """Explicit engineering fixture values, never a production risk preset."""
-    from us_equity_strategies.portfolio_risk_budget import (
+    from quant_strategies.portfolio_risk_budget import (
         PortfolioAssetRiskSpec, PortfolioRiskBudgetPolicy,
     )
     policy = dict(cash_symbol='SYNTHETIC_CASH', max_effective_risk_exposure=100.,
@@ -753,7 +753,7 @@ def synthetic_budget(**limits):
 
 
 def test_budget_default_off_never_assesses_or_changes_identity(tmp_path, monkeypatch):
-    from us_equity_strategies import portfolio_risk_budget as budget
+    from quant_strategies import portfolio_risk_budget as budget
 
     def forbidden(**kwargs):
         pytest.fail('budget assessor invoked without explicit opt-in')
@@ -802,8 +802,8 @@ def test_budget_rejects_unmapped_or_arbitrary_book(tmp_path, change):
     ({'max_underlying_effective_exposure': {'SYNTHETIC_RISK': .05}}, 'REDUCE')])
 def test_budget_actual_target_uses_assessor_and_virtual_cash(tmp_path, monkeypatch, limits, expected_status):
     from dataclasses import asdict
-    from us_equity_strategies import portfolio_risk_budget as budgets
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies import portfolio_risk_budget as budgets
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path)
     budget = synthetic_budget(**limits)
     args['netting_candidate']['risk_budget'] = budget
@@ -847,7 +847,7 @@ def test_budget_actual_target_uses_assessor_and_virtual_cash(tmp_path, monkeypat
 
 
 def test_budget_parked_after_override_never_becomes_successful_liquidation(tmp_path, monkeypatch):
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path)
     fit = pw.fit_portfolio_kelly(('A', 'B'), {s:[v for _,v in rows[:120]] for s,rows in args['asset_returns']},
                                 [0.]*120, (.25,), ('qp',))
@@ -871,7 +871,7 @@ def test_budget_parked_after_override_never_becomes_successful_liquidation(tmp_p
 
 
 def test_budget_turnover_uses_same_session_net_book_and_effective_target(tmp_path, monkeypatch):
-    from us_equity_strategies import portfolio_risk_budget as budgets
+    from quant_strategies import portfolio_risk_budget as budgets
     args = fixture_args(tmp_path)
     budget = synthetic_budget(max_one_way_risk_turnover=.1)
     args['netting_candidate']['risk_budget'] = budget
@@ -939,7 +939,7 @@ def test_budget_recovery_identity_cannot_adopt_different_assessment(tmp_path, mo
 
 
 def test_budget_same_identity_recovers_without_refit_or_netting(tmp_path, monkeypatch):
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path)
     args['netting_candidate']['risk_budget'] = synthetic_budget(max_effective_risk_exposure=.05)
     first = pw.evaluate_portfolio_kelly_walk_forward(**args)
@@ -987,7 +987,7 @@ def test_budget_snapshots_applied_mutable_limit_maps(tmp_path, monkeypatch):
 
 
 def test_budget_invalid_policy_retains_assessor_rejection(tmp_path, monkeypatch):
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path)
     args['netting_candidate']['risk_budget'] = synthetic_budget(max_effective_risk_exposure=-1.)
 
@@ -1013,7 +1013,7 @@ def test_turnover_parked_stops_before_successful_book(tmp_path):
 @pytest.mark.parametrize('change', ['synthetic', 'unit', 'f', 'cash_return', 'cash_role', 'initial_f',
                                     'cash_target', 'unknown_held', 'missing_policy'])
 def test_turnover_runner_refuses_unsupported_context(tmp_path, change):
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path)
     budget = synthetic_budget(max_one_way_risk_turnover=.1)
     context = {**budget, 'synthetic': True, 'valuation_basis': runner.RS06_TURNOVER_CURRENT_BOOK_BASIS}
@@ -1053,7 +1053,7 @@ def test_turnover_inconsistent_actual_current_book_is_rejected(tmp_path, monkeyp
 @pytest.mark.parametrize('change', ['same', 'policy', 'basis'])
 def test_turnover_recovery_binds_policy_and_book_basis_without_replay(tmp_path, monkeypatch, change):
     from dataclasses import replace
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path)
     args['netting_candidate']['risk_budget'] = synthetic_budget(max_one_way_risk_turnover=.1)
     first = pw.evaluate_portfolio_kelly_walk_forward(**args)
@@ -1132,7 +1132,7 @@ def cost_companion_files(args):
 @pytest.mark.parametrize('explicit_basis', [False, True])
 def test_recovery_duration_native_receipt_without_replay(tmp_path, monkeypatch, cost, explicit_basis):
     import json
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = cost_companion_args(tmp_path) if cost else fixture_args(tmp_path)
     request = args['netting_candidate']
     request['include_max_drawdown_recovery'] = True
@@ -1185,7 +1185,7 @@ def test_recovery_duration_candidate_requires_exact_bool(tmp_path, flag):
 
 @pytest.mark.parametrize('initial', [False, True])
 def test_recovery_duration_option_drift_cannot_upgrade_receipt(tmp_path, monkeypatch, initial):
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = fixture_args(tmp_path)
     request = args['netting_candidate']
     if initial:
@@ -1226,7 +1226,7 @@ def test_cost_companion_absent_option_baseline_bytes(tmp_path):
 
 
 def test_cost_companion_nonzero_save_reopen_and_economics(tmp_path, monkeypatch):
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     legacy = pw.evaluate_portfolio_kelly_walk_forward(**fixture_args(tmp_path/'legacy'))
     args = cost_companion_args(tmp_path/'cost')
     result = pw.evaluate_portfolio_kelly_walk_forward(**args)
@@ -1266,7 +1266,7 @@ def test_cost_companion_nonzero_save_reopen_and_economics(tmp_path, monkeypatch)
 
 @pytest.mark.parametrize('change', ['policy', 'book', 'opening', 'marks', 'cutoff', 'run', 'trial', 'calendar', 'remove'])
 def test_cost_companion_changed_request_never_recovers_stale(tmp_path, monkeypatch, change):
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = cost_companion_args(tmp_path)
     first = pw.evaluate_portfolio_kelly_walk_forward(**args)
     assert 'research_cost_receipt' in first['netting']
@@ -1296,7 +1296,7 @@ def test_cost_companion_changed_request_never_recovers_stale(tmp_path, monkeypat
                                   'bridge', 'options_digest', 'boolean_shape', 'bridge_shape'])
 def test_cost_companion_rehashed_tampering_refuses_without_replay(tmp_path, monkeypatch, change):
     import json
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = cost_companion_args(tmp_path)
     first = pw.evaluate_portfolio_kelly_walk_forward(**args)
     assert 'research_cost_receipt' in first['netting']
@@ -1360,7 +1360,7 @@ def test_cost_companion_missing_or_unsupported_input_refused(tmp_path, change):
 @pytest.mark.parametrize('boundary', ['fit', 'native'])
 def test_cost_companion_freezes_caller_before_callbacks_and_after_return(tmp_path, monkeypatch, boundary):
     import copy
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
     args = cost_companion_args(tmp_path)
     original = args['netting_candidate']['research_cost_inputs']
     frozen = copy.deepcopy(original)
@@ -1418,7 +1418,7 @@ def test_cost_companion_existing_partial_receipt_contract(tmp_path, monkeypatch,
 def test_cost_companion_absent_opt_in_refuses_injected_reserved_fields(tmp_path, monkeypatch, fields):
     import copy
     import json
-    from us_equity_strategies.research import security_netting_runner as runner
+    from quant_strategies.research import security_netting_runner as runner
 
     supplied = pw.evaluate_portfolio_kelly_walk_forward(**cost_companion_args(tmp_path/'supplied'))
     assert supplied['status'] == 'SUCCEEDED'

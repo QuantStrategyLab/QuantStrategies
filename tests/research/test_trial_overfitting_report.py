@@ -12,9 +12,9 @@ import pytest
 
 from quant_platform_kit.strategy_lifecycle.contracts import ResearchTrialStatus
 from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-from us_equity_strategies.research import tqqq_core_optimization as core
-from us_equity_strategies.research import trial_overfitting_report as rs02
-from us_equity_strategies.research.tqqq_offline_input_contract import InputRow, OfflineInput
+from quant_strategies.research import tqqq_core_optimization as core
+from quant_strategies.research import trial_overfitting_report as rs02
+from quant_strategies.research.tqqq_offline_input_contract import InputRow, OfflineInput
 
 PROFILE = "tqqq_core_optimization_sma_journal_v1"
 
@@ -240,7 +240,7 @@ def source(monkeypatch):
 
 
 def _journal(source, tmp_path):
-    from us_equity_strategies.research import tqqq_core_trial_journal as journal
+    from quant_strategies.research import tqqq_core_trial_journal as journal
     store = PerformanceStore(local_root=tmp_path / "journal", cloud_bucket="")
     report = journal.run_journaled_tqqq_core_optimization(
         source, store=store, trial_namespace="rs02-synthetic", synthetic=True)
@@ -315,7 +315,7 @@ def test_normalized_ledger_adapter_delegates_to_qpk_stats():
     import json
     from decimal import ROUND_HALF_EVEN
 
-    from us_equity_strategies.research import real_trial_ledger_adapter as adapter
+    from quant_strategies.research import real_trial_ledger_adapter as adapter
 
     def encoded(value):
         return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()

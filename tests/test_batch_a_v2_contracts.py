@@ -7,20 +7,20 @@ from pathlib import Path
 
 import pytest
 
-from us_equity_strategies.research.batch_a_dataset import (
+from quant_strategies.research.batch_a_dataset import (
     SCHEMA,
     BatchADatasetError,
     extract_adjusted_close_simple_returns,
     load_price_snapshot_v2,
 )
-from us_equity_strategies.research.batch_a_member_pack import (
+from quant_strategies.research.batch_a_member_pack import (
     CASH_RETURN_POLICY,
     SCHEMA_VERSION as PACK_SCHEMA,
     BatchAMemberPackError,
     materialize_batch_a_member_pack,
     validate_batch_a_member_pack,
 )
-from us_equity_strategies.research.c3_batch_a_existing_member_baseline import (
+from quant_strategies.research.c3_batch_a_existing_member_baseline import (
     evaluate_batch_a_existing_member_baselines,
 )
 

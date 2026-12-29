@@ -4,7 +4,7 @@ import unittest
 
 import pandas as pd
 
-from us_equity_strategies.backtest.combo_simulator import (
+from quant_strategies.backtest.combo_simulator import (
     DEFAULT_DCA_WEIGHT,
     DEFAULT_GLOBAL_WEIGHT,
     DEFAULT_RUSSELL_WEIGHT,
@@ -12,7 +12,7 @@ from us_equity_strategies.backtest.combo_simulator import (
     _dynamic_exposure_multiplier,
     run_combo_backtest,
 )
-from us_equity_strategies.strategies.global_etf_rotation import (
+from quant_strategies.strategies.global_etf_rotation import (
     DEFAULT_MIN_HISTORY_DAYS,
     build_target_weights,
     extract_managed_symbols_universe,

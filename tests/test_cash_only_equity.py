@@ -1,7 +1,7 @@
 import unittest
 from types import SimpleNamespace
 
-from us_equity_strategies.cash_only_equity import (
+from quant_strategies.cash_only_equity import (
     apply_cash_only_account_state,
     compute_strategy_total_equity,
     resolve_raw_cash_from_snapshot,

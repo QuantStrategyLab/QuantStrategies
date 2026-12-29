@@ -147,8 +147,8 @@ jobs:
             QuantStrategyLab/HkEquityStrategies)
               expected_snapshot_repo="QuantStrategyLab/HkEquitySnapshotPipelines"
               ;;
-            QuantStrategyLab/UsEquityStrategies)
-              expected_snapshot_repo="QuantStrategyLab/UsEquitySnapshotPipelines"
+            QuantStrategyLab/QuantStrategies)
+              expected_snapshot_repo="QuantStrategyLab/QuantResearch"
               ;;
             QuantStrategyLab/CryptoStrategies)
               expected_snapshot_repo="QuantStrategyLab/CryptoLivePoolPipelines"

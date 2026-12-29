@@ -13,12 +13,12 @@ from unittest.mock import patch
 from test_portfolio_intraday_state_io import intraday_fixture, move_observation, migration_fixture
 from test_portfolio_risk_events_preview import add_plan
 from test_portfolio_settings_preview import request_fixture
-from us_equity_strategies.research.auto_portfolio_account import digest
-from us_equity_strategies.research.portfolio_event_journal import PortfolioEventJournal
-from us_equity_strategies.research.portfolio_intraday_state_io import (
+from quant_strategies.research.auto_portfolio_account import digest
+from quant_strategies.research.portfolio_event_journal import PortfolioEventJournal
+from quant_strategies.research.portfolio_intraday_state_io import (
     initialize_portfolio_event_state, migrate_portfolio_event_state, read_portfolio_event_state,
 )
-from us_equity_strategies.research.portfolio_settings_draft_io import (
+from quant_strategies.research.portfolio_settings_draft_io import (
     NAMESPACE, persist_portfolio_settings_draft, read_portfolio_settings_draft,
     preflight_portfolio_settings_draft,
 )
@@ -73,7 +73,7 @@ class SettingsDraftTests(unittest.TestCase):
         before = self.snapshot()
         with patch.object(self.journal,'append',side_effect=AssertionError('read must not append')), \
                 patch.object(self.journal.object_store,'create_text',side_effect=AssertionError('read must not create')), \
-                patch('us_equity_strategies.research.portfolio_settings_draft_io.persist_portfolio_intraday_preview',
+                patch('quant_strategies.research.portfolio_settings_draft_io.persist_portfolio_intraday_preview',
                     side_effect=AssertionError('read must not recompute')):
             read = self.read(p,c,saved)
         self.assertEqual(read['gaps'],[]);self.assertEqual(before,self.snapshot())

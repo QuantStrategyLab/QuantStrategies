@@ -26,9 +26,9 @@ from scripts.run_walk_forward_backtest import (
     two_year_windows_ending,
 )
 from scripts.run_walk_forward_backtest import _shared_market_history
-from us_equity_strategies.strategies.global_etf_rotation import extract_managed_symbols_universe
-from us_equity_strategies.strategies.global_etf_rotation import PROFILE_NAME
-from us_equity_strategies.strategies.us_equity_combo import PROFILE_NAME as US_EQUITY_COMBO_PROFILE
+from quant_strategies.strategies.global_etf_rotation import extract_managed_symbols_universe
+from quant_strategies.strategies.global_etf_rotation import PROFILE_NAME
+from quant_strategies.strategies.us_equity_combo import PROFILE_NAME as US_EQUITY_COMBO_PROFILE
 
 
 def test_two_year_windows_ending_matches_legacy_default_shape() -> None:

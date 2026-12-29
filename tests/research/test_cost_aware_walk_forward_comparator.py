@@ -9,9 +9,9 @@ from datetime import date, timedelta
 
 import pytest
 
-from us_equity_strategies.research import cost_aware_walk_forward_comparator as cmp
-from us_equity_strategies.research import fractional_kelly_walk_forward as rs04
-from us_equity_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
+from quant_strategies.research import cost_aware_walk_forward_comparator as cmp
+from quant_strategies.research import fractional_kelly_walk_forward as rs04
+from quant_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
 
 
 def _qpk_stats():

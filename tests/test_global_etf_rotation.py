@@ -6,7 +6,7 @@ from unittest.mock import patch
 import numpy as np
 import pandas as pd
 
-from us_equity_strategies.strategies import global_etf_rotation
+from quant_strategies.strategies import global_etf_rotation
 
 
 def _history(symbol: str, *, volatility: float) -> pd.Series:

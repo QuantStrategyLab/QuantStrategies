@@ -4,7 +4,7 @@ import dataclasses
 import pandas as pd
 import pytest
 
-from us_equity_strategies.backtest.etf_rotation_simulator import (
+from quant_strategies.backtest.etf_rotation_simulator import (
     UsRotationBacktestConfig,
     require_comparable_rotation_results,
     run_etf_rotation_backtest,
@@ -85,10 +85,10 @@ def test_next_session_absent_never_fills_at_signal_close():
 
 def test_a2_canonical_labels_and_comparison_guard():
     from datetime import date
-    from us_equity_strategies.research.execution_model_adapter import (
+    from quant_strategies.research.execution_model_adapter import (
         replay_targets, require_comparable_execution_paths,
     )
-    from us_equity_strategies.research.kelly_core_return_generator import CorePath
+    from quant_strategies.research.kelly_core_return_generator import CorePath
     days = (date(2026, 1, 30), date(2026, 2, 2))
     try:
         a = replay_targets(days, (100., 120.), (100., 132.), (1., None), timing="next_close")

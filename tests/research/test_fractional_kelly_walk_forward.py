@@ -10,8 +10,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from us_equity_strategies.research import fractional_kelly_walk_forward as rs04
-from us_equity_strategies.research.fractional_kelly_walk_forward_plan import NestedWalkForwardFold
+from quant_strategies.research import fractional_kelly_walk_forward as rs04
+from quant_strategies.research.fractional_kelly_walk_forward_plan import NestedWalkForwardFold
 
 
 def _qpk_stats():

@@ -29,17 +29,17 @@ from scripts.run_walk_forward_backtest import (
     _baseline_param_set_id,
     run_walk_forward,
 )
-from us_equity_strategies.backtest import soxl_trend_simulator as soxl_sim
-from us_equity_strategies.backtest.orchestrator_runner import (
+from quant_strategies.backtest import soxl_trend_simulator as soxl_sim
+from quant_strategies.backtest.orchestrator_runner import (
     SUPPORTED_PROFILES,
     UsSoxlTrendIncomeBacktestRunner,
     build_backtest_runner,
 )
-from us_equity_strategies.backtest.soxl_trend_simulator import (
+from quant_strategies.backtest.soxl_trend_simulator import (
     CORE_ASSETS,
     run_soxl_core_only_backtest,
 )
-from us_equity_strategies.backtest.soxl_trend_simulator import (
+from quant_strategies.backtest.soxl_trend_simulator import (
     PROFILE_NAME as SOXL_PROFILE,
 )
 
@@ -142,15 +142,15 @@ def test_soxl_lifecycle_three_day_close_fill_timing_feature(monkeypatch: pytest.
 
     real_strategy_kwargs = soxl_sim._strategy_kwargs()
     monkeypatch.setattr(
-        "us_equity_strategies.backtest.soxl_trend_simulator._strategy_kwargs",
+        "quant_strategies.backtest.soxl_trend_simulator._strategy_kwargs",
         lambda _overrides=None: dict(real_strategy_kwargs),
     )
     monkeypatch.setattr(
-        "us_equity_strategies.backtest.soxl_trend_simulator.build_indicator_history",
+        "quant_strategies.backtest.soxl_trend_simulator.build_indicator_history",
         fake_indicators,
     )
     monkeypatch.setattr(
-        "us_equity_strategies.backtest.soxl_trend_simulator.build_rebalance_plan",
+        "quant_strategies.backtest.soxl_trend_simulator.build_rebalance_plan",
         fake_plan,
     )
 

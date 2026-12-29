@@ -7,11 +7,11 @@ from datetime import date, timedelta
 from itertools import pairwise
 from unittest.mock import patch
 
-from us_equity_strategies.research.execution_model_adapter import (
+from quant_strategies.research.execution_model_adapter import (
     compare_execution_timings,
     replay_targets,
 )
-from us_equity_strategies.research.kelly_core_return_generator import _replay
+from quant_strategies.research.kelly_core_return_generator import _replay
 
 
 def fixture(opens=(100, 120, 90, 100), closes=(100, 130, 110, 100)):

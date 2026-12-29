@@ -3,10 +3,10 @@ from dataclasses import replace
 import math
 import unittest
 
-from us_equity_strategies.research.capital_adaptive_risk import (
+from quant_strategies.research.capital_adaptive_risk import (
     CapitalProtectionCurve, capital_protection_factor, preview_capital_adaptive_target,
 )
-from us_equity_strategies.research.cvar_exposure_constraint import (
+from quant_strategies.research.cvar_exposure_constraint import (
     ENDPOINT, Action, ApprovedAnchor, CostSpec, DecisionBook, ExposureCap,
     HardPolicy, JointScenario, ScenarioSet, TailDescriptor, TailPolicy,
 )

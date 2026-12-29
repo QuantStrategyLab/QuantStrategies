@@ -15,8 +15,8 @@ from quant_platform_kit.strategy_lifecycle.contracts import (
     ResearchDailyLedger, ResearchLedgerDay, ResearchPositionMark, ResearchTrialStatus,
 )
 from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-from us_equity_strategies.research import tqqq_core_optimization as core
-from us_equity_strategies.research.tqqq_offline_input_contract import InputRow, OfflineInput
+from quant_strategies.research import tqqq_core_optimization as core
+from quant_strategies.research.tqqq_offline_input_contract import InputRow, OfflineInput
 
 PROFILE = "tqqq_core_optimization_sma_journal_v1"
 
@@ -57,9 +57,9 @@ def source(monkeypatch):
 def _run(source, store, namespace="synthetic-attempt"):
     try:
         module = importlib.import_module(
-            "us_equity_strategies.research.tqqq_core_trial_journal")
+            "quant_strategies.research.tqqq_core_trial_journal")
     except ModuleNotFoundError as exc:
-        if exc.name != "us_equity_strategies.research.tqqq_core_trial_journal":
+        if exc.name != "quant_strategies.research.tqqq_core_trial_journal":
             raise
         pytest.fail("RED: journaled SMA entrypoint does not exist at audited main")
     return module.run_journaled_tqqq_core_optimization(
@@ -167,7 +167,7 @@ def test_cloud_store_is_rejected_before_simulation(source, tmp_path, monkeypatch
         _run(source, store)
 
 def _module():
-    return importlib.import_module("us_equity_strategies.research.tqqq_core_trial_journal")
+    return importlib.import_module("quant_strategies.research.tqqq_core_trial_journal")
 
 
 def _records(report, store):

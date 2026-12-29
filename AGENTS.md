@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Rules for AI assistants and maintainers in `UsEquityStrategies`. Reusable PR governance lives in `CodeGovernanceLab/PrGovernance`.
+Rules for AI assistants and maintainers in `QuantStrategies`. Reusable PR governance lives in `CodeGovernanceLab/PrGovernance`.
 
 ## What this repository is
 
@@ -15,7 +15,7 @@ Pins QuantPlatformKit and consumes validated snapshot artifacts.
 
 ## Layout
 
-- `src/us_equity_strategies/` — strategies, catalog, manifests and adapters.
+- `src/quant_strategies/` — strategies, catalog, manifests and adapters.
 - `docs/` — contracts, evidence and frozen inputs indexed in `docs/README.md`.
 - `examples/`, `scripts/` — signal fixtures, drift and research tooling.
 - `tests/` — strategy, contract and research tests.

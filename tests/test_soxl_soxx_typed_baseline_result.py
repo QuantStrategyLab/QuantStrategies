@@ -3,8 +3,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from us_equity_strategies.research.soxl_soxx_offline_input_contract import InputRow, OfflineInput
-from us_equity_strategies.research.soxl_soxx_typed_baseline_result import (
+from quant_strategies.research.soxl_soxx_offline_input_contract import InputRow, OfflineInput
+from quant_strategies.research.soxl_soxx_typed_baseline_result import (
     BaselineResult,
     BaselineResultContractError,
     run_typed_baseline,

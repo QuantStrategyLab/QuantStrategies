@@ -14,14 +14,14 @@ from quant_platform_kit.common.strategy_risk_state import StrategyRiskStateStore
 from test_portfolio_intraday_state_io import intraday_fixture, migration_fixture
 from test_portfolio_risk_state_io import io_fixture
 from test_portfolio_settings_preview import request_fixture
-from us_equity_strategies.research.auto_portfolio_account import digest
-from us_equity_strategies.research.portfolio_event_journal import PortfolioEventJournal, build_event_record
-from us_equity_strategies.research.portfolio_intraday_state_io import (
+from quant_strategies.research.auto_portfolio_account import digest
+from quant_strategies.research.portfolio_event_journal import PortfolioEventJournal, build_event_record
+from quant_strategies.research.portfolio_intraday_state_io import (
     initialize_portfolio_event_state, persist_portfolio_intraday_preview, migrate_portfolio_event_state,
     read_portfolio_event_state,
 )
-from us_equity_strategies.research.portfolio_risk_state_io import persist_portfolio_risk_preview
-from us_equity_strategies.research import portfolio_state_snapshot as snapshots
+from quant_strategies.research.portfolio_risk_state_io import persist_portfolio_risk_preview
+from quant_strategies.research import portfolio_state_snapshot as snapshots
 
 
 class StateSnapshotTests(unittest.TestCase):

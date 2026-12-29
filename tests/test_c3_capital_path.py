@@ -4,18 +4,18 @@ import math
 
 import pytest
 
-from us_equity_strategies.portfolio_risk_budget import (
+from quant_strategies.portfolio_risk_budget import (
     PortfolioAssetRiskSpec,
     PortfolioRiskBudgetPolicy,
 )
-from us_equity_strategies.research.c3_capital_path import (
+from quant_strategies.research.c3_capital_path import (
     diagnose_capital_path_inputs,
     one_way_turnover,
     scale_member_budgets_to_cash,
     simulate_fixed_budget_capital_path,
     smooth_bounded_capital_risk_ratio,
 )
-from us_equity_strategies.research.c3_fixed_budget_baseline_comparison import (
+from quant_strategies.research.c3_fixed_budget_baseline_comparison import (
     compare_fixed_member_budget_baselines,
 )
 

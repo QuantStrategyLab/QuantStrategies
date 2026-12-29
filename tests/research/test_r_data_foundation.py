@@ -7,13 +7,13 @@ import socket
 import pandas as pd
 import pytest
 
-from us_equity_strategies.research import rs04_netting_candidate as caller
-from us_equity_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
-from us_equity_strategies.research.lookahead_smoke import assert_no_lookahead
-from us_equity_strategies.research.pit_session_inputs import (
+from quant_strategies.research import rs04_netting_candidate as caller
+from quant_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
+from quant_strategies.research.lookahead_smoke import assert_no_lookahead
+from quant_strategies.research.pit_session_inputs import (
     PIT_SESSION_SCHEMA, session_payload_digests, validate_pit_session_inputs,
 )
-from us_equity_strategies.research.trial_inventory import read_trial_inventory
+from quant_strategies.research.trial_inventory import read_trial_inventory
 from test_rs04_netting_candidate import (
     r1_mechanism_fixture, R1_FEE_RESERVE_POLICY, _m1_implementation, requires_security_netting,
 )
@@ -81,7 +81,7 @@ def test_pit_missing_late_and_revised_inputs_are_refused(mutation):
 
 @requires_security_netting
 def test_r1_first_seen_persisted_and_actual_cutoff_consumed(tmp_path, monkeypatch):
-    from us_equity_strategies.research import bayesian_kelly
+    from quant_strategies.research import bayesian_kelly
     args, body, days = r1_mechanism_fixture(tmp_path, evaluation_sessions=4)
     provenance = _provenance(body, args["source_revision"])
     args.update(pit_session_inputs=provenance, r1_fee_reserve_policy=deepcopy(R1_FEE_RESERVE_POLICY))
@@ -147,7 +147,7 @@ def test_r6_strict_smoke_pit_passes_and_deliberate_future_window_fails():
 
 @requires_security_netting
 def test_r1_future_bars_and_actions_cannot_change_earlier_native_decisions(tmp_path, monkeypatch):
-    from us_equity_strategies.research import bayesian_kelly
+    from quant_strategies.research import bayesian_kelly
     args, body, days = r1_mechanism_fixture(tmp_path, evaluation_sessions=4)
     first_future = days[-2].isoformat()
     baseline = deepcopy(body)
@@ -276,7 +276,7 @@ def test_r4_failed_and_interrupted_trial_is_counted_before_input(tmp_path, error
 
 
 def test_r4_missing_trial_returns_do_not_produce_success_only_dsr(monkeypatch):
-    from us_equity_strategies.research import trial_overfitting_report as report
+    from quant_strategies.research import trial_overfitting_report as report
     from test_trial_overfitting_report import _FakeStats, _dated, _use
     provider = _FakeStats()
     _use(monkeypatch, provider)

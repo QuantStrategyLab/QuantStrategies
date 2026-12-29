@@ -5,9 +5,9 @@ import pytest
 
 from quant_platform_kit.common.models import PortfolioSnapshot, Position
 from quant_platform_kit.common.strategy_contracts import StrategyContext
-from us_equity_strategies import get_strategy_definition, get_strategy_entrypoint
-from us_equity_strategies.manifests import ibit_smart_dca_manifest
-from us_equity_strategies.strategies.ibit_smart_dca import build_rebalance_plan
+from quant_strategies import get_strategy_definition, get_strategy_entrypoint
+from quant_strategies.manifests import ibit_smart_dca_manifest
+from quant_strategies.strategies.ibit_smart_dca import build_rebalance_plan
 
 
 def _series(values) -> pd.Series:

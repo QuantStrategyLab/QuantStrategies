@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import pytest
 from quant_platform_kit.common.strategy_contracts import StrategyContext
 
-from us_equity_strategies import entrypoints
-from us_equity_strategies.option_overlay_retirement import OptionOverlayRetiredError
+from quant_strategies import entrypoints
+from quant_strategies.option_overlay_retirement import OptionOverlayRetiredError
 
 ENTRYPOINT_NAMES = (
     "tqqq_growth_income_entrypoint",
@@ -57,7 +57,7 @@ def test_known_option_obligations_reject_before_market_inputs(name, source, fiel
 ])
 def test_combo_retirement_emits_no_option_budget(name):
     from tests.test_mega_cap_leader_rotation import _mega_snapshot
-    from us_equity_strategies import combo_entrypoints
+    from quant_strategies import combo_entrypoints
 
     ctx = StrategyContext(
         as_of="2026-04-01",
@@ -72,7 +72,7 @@ def test_combo_retirement_emits_no_option_budget(name):
 
 @pytest.mark.parametrize("field", ["option_positions", "option_order_intents"])
 def test_known_option_obligations_in_base_diagnostics_are_rejected(field):
-    from us_equity_strategies.entrypoints._common import (
+    from quant_strategies.entrypoints._common import (
         build_option_overlay_diagnostics,
     )
 

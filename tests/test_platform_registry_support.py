@@ -1,6 +1,6 @@
 import unittest
 
-from us_equity_strategies.platform_registry_support import (
+from quant_strategies.platform_registry_support import (
     build_platform_profile_matrix,
     get_enabled_profiles_for_platform,
     resolve_platform_strategy_definition,

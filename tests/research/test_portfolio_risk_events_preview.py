@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 from test_funded_portfolio_preview import funded_fixture, header
 from test_portfolio_settings_preview import request_fixture
-from us_equity_strategies.research.auto_portfolio_account import digest
-from us_equity_strategies.research.portfolio_risk_events_preview import (
+from quant_strategies.research.auto_portfolio_account import digest
+from quant_strategies.research.portfolio_risk_events_preview import (
     BASES, EVENT_FIELDS, evaluate_portfolio_risk_events, preview_portfolio_risk_settings,
     portfolio_risk_settings_capabilities, _portfolio_id,
 )
@@ -203,7 +203,7 @@ class EventEvidenceTests(unittest.TestCase):
             self.assertNotEqual(r['gaps'],[])
 
     def test_original_engine_and_health_projection_are_called(self):
-        import us_equity_strategies.research.portfolio_risk_events_preview as module
+        import quant_strategies.research.portfolio_risk_events_preview as module
         p,c=event_fixture()
         with patch.object(module,'RiskEngine',wraps=module.RiskEngine) as engine, patch.object(
                 module,'project_cycle_new_risk_health_axes',wraps=module.project_cycle_new_risk_health_axes) as health:

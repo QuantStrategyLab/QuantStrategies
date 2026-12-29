@@ -7,9 +7,9 @@ from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
-from us_equity_strategies.research import fractional_kelly_walk_forward_v2 as single
-from us_equity_strategies.research import portfolio_kelly_walk_forward_v2 as portfolio
-from us_equity_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
+from quant_strategies.research import fractional_kelly_walk_forward_v2 as single
+from quant_strategies.research import portfolio_kelly_walk_forward_v2 as portfolio
+from quant_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
 
 
 @pytest.fixture(autouse=True)
@@ -175,8 +175,8 @@ def test_v2_cannot_start_an_actual_net_candidate():
 
 @pytest.mark.parametrize("kind", ["single", "portfolio"])
 def test_versions_are_explicit_and_zero_embargo_preserves_v1_metrics(stats, kind):
-    from us_equity_strategies.research import fractional_kelly_walk_forward as old_single
-    from us_equity_strategies.research import portfolio_kelly_walk_forward as old_portfolio
+    from quant_strategies.research import fractional_kelly_walk_forward as old_single
+    from quant_strategies.research import portfolio_kelly_walk_forward as old_portfolio
 
     days = _dates(62)
     plan = WalkForwardPlan(40, 5, 3)
@@ -237,16 +237,17 @@ def test_m2_source_binding_matches_original_frozen_bytes():
     import hashlib
     import json
     from pathlib import Path
-    from us_equity_strategies.research.partial_rebalance import CORE_ONLY_SOURCE_SHA256
+    from quant_strategies.research.partial_rebalance import CORE_ONLY_SOURCE_SHA256
 
     root = Path(__file__).resolve().parents[2]
     protocol = json.loads((root / "docs/research/protocols/R3_VS_R0_CHALLENGER_20261022.json").read_text())
     expected = protocol["version_binding"]["core_only_frozen_constants"]["CORE_ONLY_SOURCE_SHA256"]
-    assert expected == CORE_ONLY_SOURCE_SHA256
+    from quant_strategies.research.walk_forward_v2_entrypoint import _RENAMED_SHA256
+    assert {p: _RENAMED_SHA256.get(h, h) for p, h in expected.items()} == CORE_ONLY_SOURCE_SHA256
     assert expected["research/fractional_kelly_walk_forward.py"] == (
         "7e5892d59fd9c1243a5433b4c87b616d0805ed14130d24d65850bbfc8734ec74")
-    for relative, digest in expected.items():
-        assert hashlib.sha256((root / "src/us_equity_strategies" / relative).read_bytes()).hexdigest() == digest
+    for relative, digest in CORE_ONLY_SOURCE_SHA256.items():
+        assert hashlib.sha256((root / "src/quant_strategies" / relative).read_bytes()).hexdigest() == digest
 
 
 @pytest.mark.parametrize("embargo", [0, 2])

@@ -2,7 +2,7 @@ def test_explicit_session_research_parameter_does_not_enter_runtime_config_or_co
     monkeypatch,
 ):
     import inspect
-    import us_equity_strategies.entrypoints as entrypoints
+    import quant_strategies.entrypoints as entrypoints
 
     # Production public wrappers retain their original signatures and never
     # pass the new keyword to either private builder.

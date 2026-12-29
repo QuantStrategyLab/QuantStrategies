@@ -12,11 +12,11 @@ from datetime import UTC, date, datetime
 import pytest
 from quant_platform_kit.strategy_lifecycle.contracts import ResearchDailyLedger
 
-from us_equity_strategies.research.c3_capital_path import (
+from quant_strategies.research.c3_capital_path import (
     scale_member_budgets_to_cash,
     simulate_fixed_budget_capital_path,
 )
-from us_equity_strategies.research.c3_self_financing_combo_ledger import (
+from quant_strategies.research.c3_self_financing_combo_ledger import (
     CASH,
     COST_SOURCE,
     RAW_FIXED_BUDGET,
@@ -599,7 +599,7 @@ def test_initial_cash_machine_residual_is_kept() -> None:
 
 @pytest.mark.parametrize("fee", [0.0, 5.0, 10.0, 15.0])
 def test_historical_book_uses_existing_self_funding_math_without_synthetic_constructor(monkeypatch, fee):
-    from us_equity_strategies.research import c3_self_financing_combo_ledger as module
+    from quant_strategies.research import c3_self_financing_combo_ledger as module
     expected = _ledgers(combo_fee_bps=fee, rebalance_indices=(0, 1),
                         fee_bearing_members=(SOXL, TQQQ))[RISK_SCALED_WITH_SYNTHETIC_COMBO_FEE]
     monkeypatch.setattr(module, "_research_ledger", lambda **k: pytest.fail("synthetic constructor used"))
@@ -625,7 +625,7 @@ def test_historical_book_uses_existing_self_funding_math_without_synthetic_const
 
 
 def test_historical_book_drift_has_no_fictional_rebalance_cost_and_rejects_unknown_fee():
-    from us_equity_strategies.research.c3_self_financing_combo_ledger import build_historical_self_financing_ledger
+    from quant_strategies.research.c3_self_financing_combo_ledger import build_historical_self_financing_ledger
     inputs = dict(soxl_net_returns=(-.10, 0.0), tqqq_net_returns=(0.0, .10),
                   initial_session_date=INITIAL, session_dates=SESSIONS, initial_capital=1000.0,
                   target_weights=TARGET, rebalance_indices=(), combo_fee_bps=0.0,

@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 
-from us_equity_strategies.research.historical_combo_p2_candidate import (
+from quant_strategies.research.historical_combo_p2_candidate import (
     FROZEN_RESEARCH_CANDIDATE,
     HISTORICAL_COMBO_P2_CANDIDATE_SCHEMA,
     PORTFOLIO_RISK_BUDGET_SCHEMA,

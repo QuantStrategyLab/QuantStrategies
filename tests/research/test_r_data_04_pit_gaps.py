@@ -10,13 +10,13 @@ import socket
 import pandas as pd
 import pytest
 
-from us_equity_strategies.research import kelly_core_return_generator as gen
-from us_equity_strategies.research import rs04_netting_candidate as caller
-from us_equity_strategies.research.lookahead_smoke import assert_no_lookahead
-from us_equity_strategies.research.pit_session_inputs import (
+from quant_strategies.research import kelly_core_return_generator as gen
+from quant_strategies.research import rs04_netting_candidate as caller
+from quant_strategies.research.lookahead_smoke import assert_no_lookahead
+from quant_strategies.research.pit_session_inputs import (
     session_payload_digests, validate_pit_session_inputs,
 )
-from us_equity_strategies.research.trial_inventory import read_trial_inventory
+from quant_strategies.research.trial_inventory import read_trial_inventory
 from test_r_data_foundation import _provenance, _tiny_body
 from test_rs04_netting_candidate import (
     R1_FEE_RESERVE_POLICY, _m1_implementation, r1_mechanism_fixture,
@@ -88,8 +88,8 @@ def test_equal_times_and_reordered_session_coverage():
 ])
 @requires_security_netting
 def test_invalid_pit_stops_before_generator_fit_and_update(tmp_path, monkeypatch, mutation, reason):
-    from us_equity_strategies.research import bayesian_kelly as b4
-    from us_equity_strategies.research import portfolio_kelly_walk_forward as fit
+    from quant_strategies.research import bayesian_kelly as b4
+    from quant_strategies.research import portfolio_kelly_walk_forward as fit
     args, body, _ = r1_mechanism_fixture(tmp_path, evaluation_sessions=4)
     provenance = _provenance(body, args["source_revision"])
     row = provenance["sessions"][0]

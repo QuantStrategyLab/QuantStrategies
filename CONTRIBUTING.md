@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for contributing to `UsEquityStrategies`.
+Thanks for contributing to `QuantStrategies`.
 
 Documentation follows the [QuantStrategyLab documentation style guide](https://github.com/QuantStrategyLab/.github/blob/main/docs/STYLE_GUIDE.md).
 

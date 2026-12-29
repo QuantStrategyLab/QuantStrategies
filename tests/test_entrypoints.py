@@ -7,19 +7,19 @@ import pandas as pd
 
 from quant_platform_kit.common.models import PortfolioSnapshot, Position
 from quant_platform_kit.common.strategy_contracts import StrategyContext, StrategyDecision
-from us_equity_strategies import get_platform_runtime_adapter, get_strategy_entrypoint
-from us_equity_strategies import entrypoints
-from us_equity_strategies.catalog import get_runtime_enabled_profiles
-from us_equity_strategies.option_overlay import (
+from quant_strategies import get_platform_runtime_adapter, get_strategy_entrypoint
+from quant_strategies import entrypoints
+from quant_strategies.catalog import get_runtime_enabled_profiles
+from quant_strategies.option_overlay import (
     OPTION_OVERLAY_CONFIG_KEYS,
     OPTION_OVERLAY_RESEARCH_CANDIDATES,
     build_option_overlay_diagnostics,
 )
-from us_equity_strategies.runtime_adapters import describe_platform_runtime_requirements
-from us_equity_strategies.strategies.global_etf_rotation import compute_signals_from_feature_snapshot
-from us_equity_strategies.strategies.tqqq_growth_income import build_rebalance_plan as tqqq_growth_build_rebalance_plan
-from us_equity_strategies.strategies.soxl_soxx_trend_income import build_rebalance_plan as soxl_soxx_trend_build_rebalance_plan
-from us_equity_strategies.strategies.mega_cap_leader_rotation import extract_managed_symbols as mega_cap_managed_symbols
+from quant_strategies.runtime_adapters import describe_platform_runtime_requirements
+from quant_strategies.strategies.global_etf_rotation import compute_signals_from_feature_snapshot
+from quant_strategies.strategies.tqqq_growth_income import build_rebalance_plan as tqqq_growth_build_rebalance_plan
+from quant_strategies.strategies.soxl_soxx_trend_income import build_rebalance_plan as soxl_soxx_trend_build_rebalance_plan
+from quant_strategies.strategies.mega_cap_leader_rotation import extract_managed_symbols as mega_cap_managed_symbols
 
 from tests.test_mega_cap_leader_rotation import _mega_snapshot
 
@@ -1235,7 +1235,7 @@ def test_dp01_mrc_actual_branches_and_authorization_does_not_imply_applied():
 def test_dp01_consumer_body_before_mrc_and_business_exception_identity():
     import pytest
     from dataclasses import replace
-    from us_equity_strategies.strategies import soxl_soxx_trend_income as strategy
+    from quant_strategies.strategies import soxl_soxx_trend_income as strategy
     observer = _DP01Observer()
     ctx = StrategyContext(as_of="2026-04-06", state={"_qsl_dp01_observation": observer})
     with pytest.raises(ValueError):
@@ -1291,7 +1291,7 @@ def test_dp01_consumer_gates_records_once_in_order_and_keeps_none_contract():
 
 
 def test_dp01_common_forwards_original_limits_identity_without_none_keyword():
-    from us_equity_strategies.entrypoints import _common
+    from quant_strategies.entrypoints import _common
     decision = StrategyDecision()
     limits = object()
     ctx = StrategyContext(as_of="2026-04-06", capabilities={"runtime_risk_limits": limits})
@@ -1309,7 +1309,7 @@ def test_dp01_common_forwards_original_limits_identity_without_none_keyword():
 
 def test_dp01_primary_producer_exception_keeps_actual_entry_and_original_object():
     import pytest
-    from us_equity_strategies.strategies import soxl_soxx_trend_income as strategy
+    from quant_strategies.strategies import soxl_soxx_trend_income as strategy
     for error in (RuntimeError("producer"), KeyboardInterrupt("producer"), SystemExit("producer")):
         for observer_failure in (None, RuntimeError("observer")):
             observer = _DP01Observer(observer_failure)

@@ -14,13 +14,13 @@ from datetime import date, timedelta
 
 import pytest
 
-from us_equity_strategies.research import fractional_kelly_preregistration as single
-from us_equity_strategies.research import fractional_kelly_walk_forward as rs04
-from us_equity_strategies.research import kelly_core_return_generator as gen
-from us_equity_strategies.research import portfolio_kelly_preregistration as pk
-from us_equity_strategies.research import portfolio_kelly_private_runner as runner
-from us_equity_strategies.research import portfolio_kelly_walk_forward as pw
-from us_equity_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
+from quant_strategies.research import fractional_kelly_preregistration as single
+from quant_strategies.research import fractional_kelly_walk_forward as rs04
+from quant_strategies.research import kelly_core_return_generator as gen
+from quant_strategies.research import portfolio_kelly_preregistration as pk
+from quant_strategies.research import portfolio_kelly_private_runner as runner
+from quant_strategies.research import portfolio_kelly_walk_forward as pw
+from quant_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
 
 REQUIRE_QPK_STATS = os.environ.get("UES_REQUIRE_QPK_RESEARCH_STATS") == "1"
 
@@ -43,7 +43,7 @@ def _netting_report_basis_supported():
 def test_explicit_report_basis_candidate_generation_and_recovery(tmp_path, monkeypatch, rf):
     supported = _netting_report_basis_supported()
     from test_portfolio_netting_candidate_closed_loop import fixture_args
-    from us_equity_strategies.research import security_netting_runner as netting
+    from quant_strategies.research import security_netting_runner as netting
     args = fixture_args(tmp_path, test_sessions=35)
     request = args["netting_candidate"]
     request["sharpe_basis"] = "net_wealth_excess_sharpe_v2"
@@ -83,7 +83,7 @@ def test_explicit_report_basis_candidate_generation_and_recovery(tmp_path, monke
 def test_legacy_receipt_stays_legacy_and_cannot_be_upgraded_in_place(tmp_path, monkeypatch):
     supported = _netting_report_basis_supported()
     from test_portfolio_netting_candidate_closed_loop import fixture_args
-    from us_equity_strategies.research import security_netting_runner as netting
+    from quant_strategies.research import security_netting_runner as netting
     args = fixture_args(tmp_path, test_sessions=35)
     first = pw.evaluate_portfolio_kelly_walk_forward(**args)
     assert first["status"] == "SUCCEEDED"
@@ -236,7 +236,7 @@ def test_prediction_scaling_cash_bridge_keeps_predictive_and_excess_proxies_dist
     a BOXX return or a source/PIT attestation. No production bridge is implied.
     """
     from test_bayesian_kelly import example, TRAINING
-    from us_equity_strategies.research.bayesian_kelly import (
+    from quant_strategies.research.bayesian_kelly import (
         b4_fractional_target, b4_predictive_moments,
     )
     from decimal import Decimal, localcontext
@@ -313,7 +313,7 @@ def test_prediction_scaling_joint_covariance_is_not_full_raw_second_moment():
     """
     from decimal import Decimal as D, localcontext
     from test_bayesian_kelly import ANCHOR, TRAINING, observation
-    from us_equity_strategies.research.bayesian_kelly import (
+    from quant_strategies.research.bayesian_kelly import (
         B4Spec, batch_b4, b4_predictive_moments,
     )
     spec = B4Spec(("TQQQ", "SOXL"), ANCHOR)
@@ -559,7 +559,7 @@ def test_private_runner_rejects_wrong_archive_and_ci(archive, tmp_path, monkeypa
 @pytest.mark.parametrize("failure", ["rejected", "failed", "keyboard", "exit"])
 def test_call_receipt_precedes_archive_failure(tmp_path, monkeypatch, failure):
     from test_kelly_core_return_generator import _assert_call_archive_failure
-    from us_equity_strategies.research import kelly_private_runner as single_runner
+    from quant_strategies.research import kelly_private_runner as single_runner
     _assert_call_archive_failure(runner, single_runner, tmp_path / "out", monkeypatch, failure)
 
 
@@ -569,7 +569,7 @@ from test_kelly_core_return_generator import CALL_EDGE_CASES
 @pytest.mark.parametrize("case", CALL_EDGE_CASES)
 def test_call_receipt_replay_and_uncertainty(tmp_path, monkeypatch, case):
     from test_kelly_core_return_generator import _assert_call_edge
-    from us_equity_strategies.research import kelly_private_runner as single_runner
+    from quant_strategies.research import kelly_private_runner as single_runner
     _assert_call_edge(runner, single_runner, tmp_path / "out", monkeypatch, case)
 
 
@@ -591,14 +591,14 @@ def test_call_receipt_cli_forwards_attempt_id(tmp_path, monkeypatch, capsys):
 
 def test_call_receipt_records_invalid_registration(tmp_path, monkeypatch):
     from test_kelly_core_return_generator import _assert_call_invalid_registration
-    from us_equity_strategies.research import kelly_private_runner as single_runner
+    from quant_strategies.research import kelly_private_runner as single_runner
     _assert_call_invalid_registration(runner, single_runner, tmp_path / "out", monkeypatch)
 
 
 @pytest.mark.parametrize("kind", ["overridden_add_note", "non_list_existing_notes"])
 def test_call_primary_object_survives_unusable_notes(tmp_path, monkeypatch, kind):
     from test_kelly_core_return_generator import _assert_primary_survives_unusable_notes
-    from us_equity_strategies.research import kelly_private_runner as single_runner
+    from quant_strategies.research import kelly_private_runner as single_runner
     _assert_primary_survives_unusable_notes(runner, single_runner, tmp_path / "out", monkeypatch, kind)
 
 

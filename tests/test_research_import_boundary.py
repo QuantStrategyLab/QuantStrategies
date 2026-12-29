@@ -5,13 +5,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PKG = ROOT / "src" / "us_equity_strategies"
+PKG = ROOT / "src" / "quant_strategies"
 RUNTIME_PATHS = [
     PKG / "entrypoints", PKG / "strategies",
     PKG / "runtime_adapters.py", PKG / "runtime_allowlist.py", PKG / "catalog.py",
     PKG / "platform_registry_support.py", PKG / "combo_entrypoints.py",
 ]
-FORBIDDEN = ("us_equity_strategies.research", "quant_platform_kit.research_stats")
+FORBIDDEN = ("quant_strategies.research", "quant_platform_kit.research_stats")
 
 
 def _files():
@@ -48,11 +48,11 @@ def test_runtime_modules_do_not_import_research():
 
 PROBE = r"""
 import importlib, sys
-for name in ("us_equity_strategies", "us_equity_strategies.entrypoints",
-             "us_equity_strategies.strategies", "us_equity_strategies.catalog",
-             "us_equity_strategies.runtime_adapters"):
+for name in ("quant_strategies", "quant_strategies.entrypoints",
+             "quant_strategies.strategies", "quant_strategies.catalog",
+             "quant_strategies.runtime_adapters"):
     importlib.import_module(name)
-bad = sorted(m for m in sys.modules if m.startswith(("us_equity_strategies.research",
+bad = sorted(m for m in sys.modules if m.startswith(("quant_strategies.research",
                                                      "quant_platform_kit.research_stats")))
 print(bad)
 sys.exit(1 if bad else 0)

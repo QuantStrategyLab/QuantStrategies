@@ -241,7 +241,25 @@ wheels = [
 [[package]]
 name = "quant-platform-kit"
 version = "1.0.0"
-source = { git = "https://github.com/QuantStrategyLab/QuantPlatformKit.git?rev=52adab68d6109cf93941ae21a39914cfa37e00e3#52adab68d6109cf93941ae21a39914cfa37e00e3" }
+source = { git = "https://github.com/QuantStrategyLab/QuantPlatformKit.git?rev=115da9ff6f3d95fd7eca890408119ed0a3ad9b03#115da9ff6f3d95fd7eca890408119ed0a3ad9b03" }
+
+[[package]]
+name = "quant-strategies"
+version = "0.7.60"
+source = { editable = "." }
+dependencies = [
+    { name = "pandas" },
+    { name = "pytz" },
+    { name = "quant-platform-kit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "pandas", specifier = ">=2.0" },
+    { name = "pytz", specifier = ">=2024.1" },
+    { name = "quant-platform-kit", git = "https://github.com/QuantStrategyLab/QuantPlatformKit.git?rev=115da9ff6f3d95fd7eca890408119ed0a3ad9b03" },
+]
+provides-extras = ["research"]
 
 [[package]]
 name = "six"
@@ -260,21 +278,3 @@ sdist = { url = "https://files.pythonhosted.org/packages/ba/19/1b9b0e29f30c6d35c
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ce/e4/dccd7f47c4b64213ac01ef921a1337ee6e30e8c6466046018326977efd95/tzdata-2026.2-py2.py3-none-any.whl", hash = "sha256:bbe9af844f658da81a5f95019480da3a89415801f6cc966806612cc7169bffe7", size = 349321, upload-time = "2026-04-24T15:22:05.876Z" },
 ]
-
-[[package]]
-name = "us-equity-strategies"
-version = "0.7.60"
-source = { editable = "." }
-dependencies = [
-    { name = "pandas" },
-    { name = "pytz" },
-    { name = "quant-platform-kit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "pandas", specifier = ">=2.0" },
-    { name = "pytz", specifier = ">=2024.1" },
-    { name = "quant-platform-kit", git = "https://github.com/QuantStrategyLab/QuantPlatformKit.git?rev=52adab68d6109cf93941ae21a39914cfa37e00e3" },
-]
-provides-extras = ["research"]
