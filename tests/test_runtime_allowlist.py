@@ -38,7 +38,7 @@ def test_platform_selection_restores_global_etf_and_keeps_existing_cores():
             resolve_platform_strategy_definition(profile, **kwargs)
 
 
-@pytest.mark.parametrize("platform", ["ibkr", "longbridge", "schwab", "firstrade", "qmt"])
+@pytest.mark.parametrize("platform", ["ibkr", "longbridge", "schwab", "firstrade"])
 def test_global_etf_is_selectable_for_new_compatible_platform_targets(platform):
     kwargs = {
         "platform_id": platform,

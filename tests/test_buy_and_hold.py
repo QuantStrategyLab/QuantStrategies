@@ -315,7 +315,7 @@ def test_preview_catalog_has_no_platform_or_rollout_activation(family):
     api, inputs = case(family)
     from quant_strategies.catalog import (
         get_strategy_definition, get_strategy_entrypoint, get_strategy_metadata,
-        get_runtime_enabled_profiles, get_qmt_rollout_allowlist,
+        get_runtime_enabled_profiles,
     )
     from quant_strategies.manifests.buy_and_hold import MANIFESTS
     from quant_strategies.runtime_adapters import get_platform_runtime_adapter
@@ -329,8 +329,7 @@ def test_preview_catalog_has_no_platform_or_rollout_activation(family):
     assert MANIFESTS[family] == get_strategy_entrypoint(family).manifest
     assert family not in get_runtime_enabled_profiles()
     assert family not in get_runtime_selectable_profiles()
-    assert family not in get_qmt_rollout_allowlist()
-    for platform in ("ibkr", "schwab", "longbridge", "firstrade", "qmt", "paper_signal", "manual"):
+    for platform in ("ibkr", "schwab", "longbridge", "firstrade", "paper_signal", "manual"):
         with pytest.raises(ValueError):
             get_platform_runtime_adapter(family, platform_id=platform)
     assert getattr(api, family+"_entrypoint").manifest.profile == family
