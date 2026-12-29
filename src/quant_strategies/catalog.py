@@ -45,7 +45,7 @@ US_EQUITY_COMBO_PROFILE = "us_equity_combo"
 US_EQUITY_COMBO_CORE_PROFILE = "us_equity_combo_core"
 US_EQUITY_COMBO_LEVERAGED_PROFILE = "us_equity_combo_leveraged"
 COMBO_SHARED_PLATFORM_MATRIX = frozenset(
-    {"schwab", "ibkr", "longbridge", "firstrade", "manual", "qmt"}
+    {"schwab", "ibkr", "longbridge", "firstrade", "manual"}
 )
 SMART_DCA_RUNTIME_DEFAULT_CONTRACT_SCHEMA_VERSION = (
     "smart_dca_runtime_default_contract.v1"
@@ -874,11 +874,6 @@ def get_runtime_enabled_profiles() -> frozenset[str]:
 
 def get_strategy_metadata(profile: str) -> StrategyMetadata:
     return get_catalog_strategy_metadata(STRATEGY_CATALOG, profile)
-
-
-# Backward-compat alias for QuantUsComboStrategies migration
-def get_qmt_rollout_allowlist() -> frozenset[str]:
-    return get_runtime_enabled_profiles()
 
 
 def get_profile_aliases() -> dict[str, str]:

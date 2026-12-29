@@ -223,7 +223,7 @@ class ContractGovernanceTests(unittest.TestCase):
                 self.assertEqual(STRATEGY_CATALOG.metadata[profile].aliases, ())
 
     def test_live_us_equity_profiles_now_cover_the_full_four_platform_matrix(self) -> None:
-        # Combo profiles use a different platform matrix (includes manual/qmt)
+        # Combo profiles use a different platform matrix (includes manual)
         _COMBO_PROFILES = {
             US_EQUITY_COMBO_PROFILE,
             US_EQUITY_COMBO_CORE_PROFILE,
