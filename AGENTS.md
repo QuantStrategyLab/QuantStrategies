@@ -11,14 +11,13 @@ submits no orders and owns no deployment settings.
 ## Stack
 
 Python 3.11, setuptools, pytest with coverage, ruff, optional `research` extra.
-Consumes QuantPlatformKit, QuantStrategyPlugins and validated snapshot artifacts
-at pinned revisions.
+Pins QuantPlatformKit and consumes validated snapshot artifacts.
 
 ## Layout
 
 - `src/us_equity_strategies/` — strategies, catalog, manifests and adapters.
-- `docs/` — research index at `docs/research/README.md`, contracts and evidence.
-- `config/`, `examples/`, `scripts/` — strategy inputs and research tooling.
+- `docs/` — contracts, evidence and frozen inputs indexed in `docs/README.md`.
+- `examples/`, `scripts/` — signal fixtures, drift and research tooling.
 - `tests/` — strategy, contract and research tests.
 
 ## Local checks
@@ -27,7 +26,7 @@ Run from the repository root. These mirror `.github/workflows/ci.yml`, without
 the CI-only setup steps.
 
 ```bash
-python -m pip install -e '.[research]' numpy pandas pandas_market_calendars pytz pytest pytest-cov ruff==0.15.22
+python -m pip install -e '.[research]' numpy pandas pandas_market_calendars pytz pytest pytest-cov jsonschema ruff==0.15.22
 ruff check .
 PYTHONPATH=src python -m pytest -q tests --ignore=tests/research/test_rs04_mechanism_comparison.py
 ```

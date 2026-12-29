@@ -20,8 +20,5 @@ Documentation follows the [QuantStrategyLab documentation style guide](https://g
 
 ## Local Verification
 
-Run the main verification command before opening a pull request:
-
-```bash
-python3 -m pip install -e . numpy pandas && python3 -m unittest discover -s tests -v
-```
+Run the [local checks](README.md#local-checks) before opening a pull request.
+CI runs the isolated research checks with their pinned dependencies.

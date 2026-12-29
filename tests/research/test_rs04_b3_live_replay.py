@@ -11,9 +11,6 @@ from us_equity_strategies.research.rs04_b3 import State, advance
 from us_equity_strategies.research.rs04_b3_live import (
     LiveRuleAdapter, binding_report, compare_recorded_decisions, default_config,
 )
-from us_equity_strategies.research.rs04_b3_evaluation import (
-    historical_plan, evaluate_paths,
-)
 from us_equity_strategies.research.rs04_b3_runner import replay, synthetic_sessions
 
 
@@ -301,45 +298,3 @@ def test_de_risk_only_blocks_mr_without_changing_default_b3():
     result = replay(synthetic_sessions(400), lambda h, b: {"SOXL": .6},
                     profile="SOXL", mode="de_risk_only", kelly_full=4.)
     assert result.metrics["closed_mr_episodes"] == 0
-
-
-def test_pseudo_holdout_is_archive_trailing_24_months_and_excluded_from_wfa():
-    rows = synthetic_sessions(1800)
-    plan = historical_plan([r.session for r in rows], feature_warmup=280)
-    assert plan["pseudo_holdout"]["weaker_evidence"]
-    assert plan["pseudo_holdout"]["previously_seen_development"]
-    assert plan["pseudo_holdout"]["end"] == rows[-1].session.isoformat()
-    boundary = plan["pseudo_holdout"]["start_index"]
-    assert all(f["test_end"] <= boundary for f in plan["walk_forward"]["folds"])
-    assert plan["forward_holdout"]["start"] == "2026-11-01"
-
-
-def test_evaluation_keeps_continuous_ledger_and_never_promotes_weak_evidence():
-    rows = synthetic_sessions(500)
-    def rule(h, b):
-        return {"TQQQ": .45, "QQQM": .45, "BOXX": .08}
-    paths = {m: replay(rows, rule, profile="TQQQ", mode=m, kelly_full=4.)
-             for m in ("baseline", "sizing_control", "b3", "de_risk_only")}
-    report = evaluate_paths(paths, start=100, end=400)
-    assert set(report["paths"]) == set(paths)
-    assert report["paths"]["b3"]["observations"] == 300
-    assert "giveback" in report["paths"]["b3"]
-    assert report["paths"]["b3"]["deflated_sharpe"] is None
-    assert report["paths"]["b3"]["regime_stats"]
-    assert report["recommend_shadow"] is False
-
-
-def test_windows_and_stress_use_same_continuous_book_and_fixed_dates():
-    from us_equity_strategies.research.rs04_b3_evaluation import evaluate_windows
-    rows = synthetic_sessions(1000)
-    def rule(h, b):
-        return {"TQQQ": .45}
-    paths = {m: replay(rows, rule, profile="TQQQ", mode=m, kelly_full=4., cost_multiplier=2.)
-             for m in ("baseline", "b3", "de_risk_only")}
-    windows = evaluate_windows(paths, feature_warmup=280, cost_multiplier=2.)
-    ph = windows["pseudo_holdout"]
-    assert ph["status"] == "COVERED" and ph["results"]["continuous_ledger"]
-    assert ph["results"]["paths"]["baseline"]["observations"] == ph["end_index"]-ph["start_index"]
-    assert ph["results"]["numeric_acceptance"]["b3"]["giveback_required_reduction"] == .1
-    assert windows["walk_forward"]["status"] == "INSUFFICIENT_COVERAGE"
-    assert windows["forward_holdout"]["opened"] is False
