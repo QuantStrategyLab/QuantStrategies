@@ -21,7 +21,7 @@ def test_drift_workflow_wires_real_snapshot_history_and_preflight_bundle() -> No
     assert '"conclusion": "success"' in workflow
     assert '"QuantStrategyLab/QuantResearch"' in workflow
     assert "repository: QuantStrategyLab/QuantPlatformKit" in workflow
-    assert "ref: c7646a7168b3dafa763ef7751a182d23e8de7790" in workflow
+    assert "ref: 115da9ff6f3d95fd7eca890408119ed0a3ad9b03" in workflow
     assert "python -m pip install --no-deps -e external/QuantPlatformKit" in workflow
     assert "scripts/run_walk_forward_backtest.py" in workflow
     assert '"--list-lifecycle-profiles"' in workflow
@@ -39,7 +39,7 @@ def test_drift_workflow_wires_real_snapshot_history_and_preflight_bundle() -> No
     assert "ai_service_url: ${{ vars.AI_SERVICE_URL }}" in workflow
     assert "lifecycle_performance_bucket: ${{ secrets.LIFECYCLE_PERFORMANCE_BUCKET }}" in workflow
     assert "lifecycle_preflight_artifact: lifecycle-preflight-${{ github.run_id }}-${{ github.run_attempt }}" in workflow
-    assert "quant_platform_kit_ref: c7646a7168b3dafa763ef7751a182d23e8de7790" in workflow
+    assert "quant_platform_kit_ref: 115da9ff6f3d95fd7eca890408119ed0a3ad9b03" in workflow
     assert "gcp_workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}" in workflow
     assert "gcp_service_account: ${{ secrets.GCP_WORKLOAD_IDENTITY_SERVICE_ACCOUNT }}" in workflow
     assert "gcp_project_id: ${{ secrets.GCP_PROJECT_ID }}" in workflow
