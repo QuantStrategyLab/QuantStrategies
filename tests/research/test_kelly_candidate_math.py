@@ -6,10 +6,10 @@ import math
 import unittest
 
 from test_auto_portfolio_preview import packet_fixture
-from us_equity_strategies.research.auto_portfolio_preview import generate_joint_candidate, build_three_level_previews
-from us_equity_strategies.research.funded_portfolio_preview import build_three_level_funded_previews
-from us_equity_strategies.research.portfolio_kelly_walk_forward import constrained_kelly_qp
-from us_equity_strategies.research.kelly_candidate_math import prepare_kelly_quadratic
+from quant_strategies.research.auto_portfolio_preview import generate_joint_candidate, build_three_level_previews
+from quant_strategies.research.funded_portfolio_preview import build_three_level_funded_previews
+from quant_strategies.research.portfolio_kelly_walk_forward import constrained_kelly_qp
+from quant_strategies.research.kelly_candidate_math import prepare_kelly_quadratic
 
 
 def math_fixture(method='SECOND_RAW_MOMENT_TAYLOR'):

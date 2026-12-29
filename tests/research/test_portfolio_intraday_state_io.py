@@ -13,14 +13,14 @@ from unittest.mock import patch
 
 from test_portfolio_risk_events_preview import event_fixture, add_plan, set_prior
 from test_portfolio_settings_preview import request_fixture
-from us_equity_strategies.research.auto_portfolio_account import digest
-from us_equity_strategies.research.portfolio_event_journal import PortfolioEventJournal, build_event_record
-from us_equity_strategies.research.portfolio_intraday_state_io import (
+from quant_strategies.research.auto_portfolio_account import digest
+from quant_strategies.research.portfolio_event_journal import PortfolioEventJournal, build_event_record
+from quant_strategies.research.portfolio_intraday_state_io import (
     BINDING_VERSION, INITIALIZATION_VERSION, MIGRATION_VERSION,
     initialize_portfolio_event_state, read_portfolio_event_state,
     persist_portfolio_intraday_preview, migrate_portfolio_event_state, prepare_daily_state_import,
 )
-from us_equity_strategies.research.portfolio_risk_events_preview import _portfolio_id
+from quant_strategies.research.portfolio_risk_events_preview import _portfolio_id
 from quant_platform_kit.common.strategy_risk_state import StrategyRiskStateIdentity, StrategyRiskStateStore
 
 

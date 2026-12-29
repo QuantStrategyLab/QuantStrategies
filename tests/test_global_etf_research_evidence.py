@@ -6,8 +6,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from quant_platform_kit.strategy_spec import validate_strategy_spec_file
-from us_equity_strategies.manifests import global_etf_rotation_manifest
-from us_equity_strategies.strategies import global_etf_rotation as global_etf_strategy
+from quant_strategies.manifests import global_etf_rotation_manifest
+from quant_strategies.strategies import global_etf_rotation as global_etf_strategy
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -281,7 +281,7 @@ def test_strategy_bundle_does_not_replace_promotion_evidence_package(monkeypatch
 
 def test_promotion_gate_resolves_profile_and_requires_matching_bundle() -> None:
     gate = _load_gate_module()
-    catalog_lines = Path("src/us_equity_strategies/catalog.py").read_text(encoding="utf-8").splitlines()
+    catalog_lines = Path("src/quant_strategies/catalog.py").read_text(encoding="utf-8").splitlines()
     status_line = next(
         index
         for index, line in enumerate(catalog_lines, 1)
@@ -291,8 +291,8 @@ def test_promotion_gate_resolves_profile_and_requires_matching_bundle() -> None:
     )
     diff = "\n".join(
         (
-            "diff --git a/src/us_equity_strategies/catalog.py b/src/us_equity_strategies/catalog.py",
-            "+++ b/src/us_equity_strategies/catalog.py",
+            "diff --git a/src/quant_strategies/catalog.py b/src/quant_strategies/catalog.py",
+            "+++ b/src/quant_strategies/catalog.py",
             f"@@ -{status_line - 1},3 +{status_line - 1},3 @@",
             "         role=\"defensive_rotation\",",
             '-        status="research_backtest_only",',

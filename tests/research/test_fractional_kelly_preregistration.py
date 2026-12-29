@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from us_equity_strategies.research import fractional_kelly_preregistration as prereg
-from us_equity_strategies.research import fractional_kelly_walk_forward as rs04
+from quant_strategies.research import fractional_kelly_preregistration as prereg
+from quant_strategies.research import fractional_kelly_walk_forward as rs04
 
 REQUIRE_QPK_STATS = os.environ.get("UES_REQUIRE_QPK_RESEARCH_STATS") == "1"
 

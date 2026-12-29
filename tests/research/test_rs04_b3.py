@@ -5,7 +5,7 @@ import math
 
 import pytest
 
-from us_equity_strategies.research.rs04_b3 import (
+from quant_strategies.research.rs04_b3 import (
     CONFIG, Bar, Features, State, advance, build_features, combined_targets,
     ewma_forecast, record_fill,
 )
@@ -155,7 +155,7 @@ def test_duplicate_session_rejected_and_checkpoint_replay():
 
 
 def test_ledger_terminal_fill_cost_and_post_cost_cap():
-    from us_equity_strategies.research.rs04_b3_runner import Ledger
+    from quant_strategies.research.rs04_b3_runner import Ledger
     ledger = Ledger(100_000., {}, {})
     cost = ledger.rebalance({"SOXL": .679, "SOXX": .194, "BOXX": .097},
                             {"SOXL": 100., "SOXX": 100., "BOXX": 100.}, profile="SOXL", cost_multiplier=1.)
@@ -172,7 +172,7 @@ def test_ledger_terminal_fill_cost_and_post_cost_cap():
 
 
 def test_dividend_receivable_not_spendable_and_split_wealth_conservation():
-    from us_equity_strategies.research.rs04_b3_runner import Ledger
+    from quant_strategies.research.rs04_b3_runner import Ledger
     ledger = Ledger(1000., {"SOXL": 10}, {})
     before = ledger.nav({"SOXL": 100.})
     ledger.split("SOXL", 2.)
@@ -184,7 +184,7 @@ def test_dividend_receivable_not_spendable_and_split_wealth_conservation():
 
 
 def test_runner_causal_cash_conservation_and_combined_path():
-    from us_equity_strategies.research.rs04_b3_runner import synthetic_sessions, replay
+    from quant_strategies.research.rs04_b3_runner import synthetic_sessions, replay
     rows = synthetic_sessions(420)
     def baseline(history, book):
         return {"TQQQ": .45, "QQQM": .45, "BOXX": .08}
@@ -205,7 +205,7 @@ def test_runner_causal_cash_conservation_and_combined_path():
 
 
 def test_baseline_is_not_resized_by_b1_b2():
-    from us_equity_strategies.research.rs04_b3_runner import synthetic_sessions, replay
+    from quant_strategies.research.rs04_b3_runner import synthetic_sessions, replay
     out = replay(synthetic_sessions(5), lambda history, book: {"TQQQ": .45},
                  profile="TQQQ", mode="baseline", kelly_full=0.)
     assert out.points[-1]["targets"]["TQQQ"] == .45
@@ -213,14 +213,14 @@ def test_baseline_is_not_resized_by_b1_b2():
 
 
 def test_no_baseline_cap_silent_rewrite():
-    from us_equity_strategies.research.rs04_b3_runner import synthetic_sessions, replay
+    from quant_strategies.research.rs04_b3_runner import synthetic_sessions, replay
     with pytest.raises(ValueError, match="BASELINE_CAP_BREACH"):
         replay(synthetic_sessions(5), lambda history, book: {"TQQQ": 1.},
                profile="TQQQ", mode="baseline", kelly_full=4.)
 
 
 def test_metrics_include_initial_nav_and_paired_same_blocks():
-    from us_equity_strategies.research.rs04_b3_runner import path_metrics, paired_giveback
+    from quant_strategies.research.rs04_b3_runner import path_metrics, paired_giveback
     m = path_metrics([-.1, 1/9], turnover=0.)
     assert m["max_drawdown"] == pytest.approx(.1)
     assert m["cagr"] == pytest.approx(0)
@@ -233,7 +233,7 @@ def test_metrics_include_initial_nav_and_paired_same_blocks():
 
 
 def test_mr_never_averages_down_and_gap_risk_is_recapped_at_fill():
-    from us_equity_strategies.research.rs04_b3_runner import Ledger
+    from quant_strategies.research.rs04_b3_runner import Ledger
     ledger = Ledger(90000., {"SOXL": 100}, {})
     ledger.rebalance({"SOXL": .10}, {"SOXL": 50.}, profile="SOXL", cost_multiplier=1.,
                      max_quantities={"SOXL": 100})
@@ -255,7 +255,7 @@ def test_b1_absolute_budget_does_not_apply_existing_cash_cap_twice():
 
 
 def test_combined_path_exposes_upstream_b1_b2_and_actual_fills_separately():
-    from us_equity_strategies.research.rs04_b3_runner import synthetic_sessions, replay
+    from quant_strategies.research.rs04_b3_runner import synthetic_sessions, replay
     out = replay(synthetic_sessions(350), lambda history, book: {"TQQQ": .45},
                  profile="TQQQ", mode="sizing_control", kelly_full=2.)
     point = out.points[-1]

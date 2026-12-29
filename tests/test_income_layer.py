@@ -1,17 +1,17 @@
 from __future__ import annotations
 
-from us_equity_strategies.income_budget import IncomeBudgetError, allocate_income_budget
+from quant_strategies.income_budget import IncomeBudgetError, allocate_income_budget
 
 import unittest
 from dataclasses import replace
 
-from us_equity_strategies.income_layer import (
+from quant_strategies.income_layer import (
     build_income_layer_plan,
     get_income_layer_ratio,
     normalize_income_layer_allocations,
     resolve_income_layer_ratio,
 )
-from us_equity_strategies.income_layer_defaults import INCOME_LAYER_DEFAULT_CONFIGS
+from quant_strategies.income_layer_defaults import INCOME_LAYER_DEFAULT_CONFIGS
 
 
 class IncomeLayerTest(unittest.TestCase):

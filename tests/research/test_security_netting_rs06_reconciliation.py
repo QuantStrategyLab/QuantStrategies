@@ -13,8 +13,8 @@ from datetime import date
 
 import pytest
 
-from us_equity_strategies.research.portfolio_kelly_walk_forward import portfolio_path
-from us_equity_strategies.research.security_netting_runner import NettingSession, run_offline_security_netting
+from quant_strategies.research.portfolio_kelly_walk_forward import portfolio_path
+from quant_strategies.research.security_netting_runner import NettingSession, run_offline_security_netting
 
 try:
     AVAILABLE = importlib.util.find_spec("quant_platform_kit.research_stats.security_netting") is not None

@@ -18,7 +18,7 @@ import unittest
 from dataclasses import asdict, fields
 from unittest.mock import patch
 
-from us_equity_strategies.strategies import tqqq_dual_drive_core as core
+from quant_strategies.strategies import tqqq_dual_drive_core as core
 
 _ORIGINAL_SOURCE_SHA256 = "97511bcc27c9d9c6023690297e801190b27fd5fb25e1c707c22f79a4f9a8f9b8"
 _DECISION_FIELDS = ('state', 'above_ma200', 'slope_ok', 'pullback_risk_on', 'reserved', 'target_tqqq_value', 'target_unlevered_value', 'target_boxx_value', 'macro_applied', 'macro_removed_value', 'macro_redirected_to_unlevered_value', 'crisis_applied', 'crisis_removed_value', 'volatility_triggered', 'volatility_entry_triggered', 'volatility_hysteresis_triggered', 'volatility_trigger_reason', 'volatility_applied', 'volatility_vetoed', 'volatility_veto_reason', 'volatility_source_value', 'volatility_retained_value', 'volatility_removed_value', 'volatility_retained_ratio', 'volatility_redirected_ratio')

@@ -1,10 +1,10 @@
-# UsEquityStrategies
+# QuantStrategies
 
 ## What this is
 
 This Python library supplies strategy definitions, input contracts and decision
 functions to the broker adapters. QuantPlatformKit supplies shared types and
-risk checks. UsEquitySnapshotPipelines produces research inputs and shadow records.
+risk checks. QuantResearch produces research inputs and shadow records.
 
 The system runs one portfolio with three parts.
 
@@ -31,7 +31,7 @@ QuantPlatformKit revision. Run these commands from the repository root.
 
 ```bash
 python -m pip install -e .
-python -c 'from us_equity_strategies import get_strategy_definition as get; print(get("global_etf_rotation").profile)'
+python -c 'from quant_strategies import get_strategy_definition as get; print(get("global_etf_rotation").profile)'
 python scripts/run_walk_forward_backtest.py --list-lifecycle-profiles
 ```
 
@@ -59,7 +59,7 @@ and net reports against separate pinned revisions.
 
 ## Repository layout
 
-- [Package](src/us_equity_strategies/) contains the catalog, strategies and adapters.
+- [Package](src/quant_strategies/) contains the catalog, strategies and adapters.
 - [Scripts](scripts/) support drift checks, evidence validation and research.
 - [Tests](tests/) cover decisions, contracts and research boundaries.
 - [Documentation](docs/README.md) lists input contracts and frozen research files.

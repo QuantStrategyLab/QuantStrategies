@@ -42,7 +42,7 @@ sys.addaudithook(guard)
 from test_portfolio_risk_state_io import io_fixture,advance_fixture
 from test_portfolio_risk_events_preview import add_plan
 from test_portfolio_settings_preview import request_fixture
-from us_equity_strategies.research.portfolio_risk_state_io import (
+from quant_strategies.research.portfolio_risk_state_io import (
     persist_portfolio_risk_preview,read_portfolio_risk_state,
 )
 from quant_platform_kit.common.strategy_risk_state import StrategyRiskStateStore

@@ -17,24 +17,24 @@ import pandas as pd
 import pandas_market_calendars as mcal
 from quant_platform_kit.strategy_lifecycle.performance_metrics import compute_window_metrics
 
-from us_equity_strategies.backtest.orchestrator_runner import (
+from quant_strategies.backtest.orchestrator_runner import (
     SUPPORTED_PROFILES,
     _combo_proxy_symbols,
     build_backtest_runner,
 )
-from us_equity_strategies.backtest.orchestrator_runner import _synthetic_market_history as _runner_synthetic_market_history
-from us_equity_strategies.backtest.soxl_trend_simulator import (
+from quant_strategies.backtest.orchestrator_runner import _synthetic_market_history as _runner_synthetic_market_history
+from quant_strategies.backtest.soxl_trend_simulator import (
     DEFAULT_MIN_HISTORY_DAYS as SOXL_DEFAULT_MIN_HISTORY_DAYS,
     LIFECYCLE_BASELINE_MODEL_METADATA as SOXL_LIFECYCLE_BASELINE_MODEL_METADATA,
     PROFILE_NAME as SOXL_PROFILE,
     required_market_symbols as soxl_required_market_symbols,
 )
-from us_equity_strategies.strategies.global_etf_rotation import (
+from quant_strategies.strategies.global_etf_rotation import (
     DEFAULT_MIN_HISTORY_DAYS,
     PROFILE_NAME,
     extract_managed_symbols_universe,
 )
-from us_equity_strategies.strategies.us_equity_combo import PROFILE_NAME as US_EQUITY_COMBO_PROFILE
+from quant_strategies.strategies.us_equity_combo import PROFILE_NAME as US_EQUITY_COMBO_PROFILE
 
 # Legacy fixed windows retained for fingerprint unit tests only. Production /
 # Drift Check resolves windows via ``resolve_walk_forward_windows`` so the

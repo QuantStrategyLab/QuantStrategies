@@ -12,9 +12,9 @@ import socket
 
 import pytest
 
-from us_equity_strategies.research import rs04_netting_candidate as caller
-from us_equity_strategies.research.pit_session_inputs import session_payload_digests
-from us_equity_strategies.research.trial_inventory import read_trial_inventory
+from quant_strategies.research import rs04_netting_candidate as caller
+from quant_strategies.research.pit_session_inputs import session_payload_digests
+from quant_strategies.research.trial_inventory import read_trial_inventory
 from test_r_data_foundation import _provenance
 from test_r_data_05_producer_integration import _files, _forbid_compute
 from test_rs04_netting_candidate import (

@@ -38,7 +38,7 @@ def _market_regime_authorization(*, approved: bool = True) -> dict[str, object]:
 class StrategyPlanMetadataTest(unittest.TestCase):
     def test_tqqq_growth_income_exposes_live_dual_drive_metadata(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -103,7 +103,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_reserved_cash_floor_can_exceed_ratio(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -139,7 +139,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_normalizes_close_column_case(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -173,7 +173,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_accepts_portfolio_without_account_hash(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -208,7 +208,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_can_trade_qqqm_while_using_qqq_signal(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -254,7 +254,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_supports_diversified_income_layer(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -312,7 +312,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_total_drawdown_budget_sets_income_layer(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             get_income_layer_ratio,
         )
 
@@ -332,7 +332,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_live_dual_drive_uses_stateful_ma200_exit(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -381,7 +381,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_pullback_uses_volatility_scaled_rebound_quality(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -460,7 +460,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_volatility_delever_redirects_tqqq_to_unlevered_sleeve(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -513,7 +513,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_volatility_delever_hysteresis_holds_unlevered_sleeve(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -567,7 +567,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_volatility_delever_uses_dynamic_percentile_threshold(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -624,7 +624,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_taco_context_vetoes_volatility_delever(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -674,7 +674,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_true_crisis_overrides_taco_volatility_delever_veto(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -730,7 +730,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_macro_risk_governor_delever_redirects_tqqq_to_qqqm(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -786,7 +786,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_macro_risk_governor_crisis_moves_risk_to_boxx(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -839,7 +839,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_market_regime_control_delever_latest_policy_moves_risk_to_boxx(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -909,7 +909,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_ignores_unapproved_market_regime_position_control(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -969,7 +969,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_can_disable_market_regime_control_position_effect(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -1029,7 +1029,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_tqqq_growth_income_market_regime_control_taco_allows_local_volatility_veto(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 
@@ -1089,7 +1089,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_exposes_live_tiered_metadata(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1156,7 +1156,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_reserved_cash_floor_can_exceed_ratio(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1204,7 +1204,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_tiered_blend_uses_mid_and_defensive_bands(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1284,7 +1284,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_supports_diversified_income_basket(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1351,7 +1351,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_overlay_cap_can_downgrade_live_tier(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1464,7 +1464,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_volatility_delever_redirects_soxl_to_soxx(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1531,7 +1531,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_uses_dynamic_volatility_delever_threshold(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             VOLATILITY_DELEVER_THRESHOLD_MODE_ROLLING_PERCENTILE,
             build_rebalance_plan as build_soxl_soxx_plan,
@@ -1606,7 +1606,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_market_regime_control_delever_moves_risk_to_boxx(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1684,7 +1684,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_ignores_unapproved_market_regime_position_control(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1755,7 +1755,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_default_does_not_consume_market_regime_control(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1824,7 +1824,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_can_disable_market_regime_control_position_effect(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1892,7 +1892,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_unavailable_regime_cannot_change_targets(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -1968,7 +1968,7 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_soxl_soxx_trend_income_legacy_crisis_adapter_maps_to_market_regime_risk_off(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             SOXX_GATE_TIERED_BLEND_MODE,
             build_rebalance_plan as build_soxl_soxx_plan,
         )
@@ -2027,10 +2027,10 @@ class StrategyPlanMetadataTest(unittest.TestCase):
 
     def test_live_strategies_reject_retired_allocation_modes(self):
         _skip_if_missing_numeric_stack()
-        from us_equity_strategies.strategies.soxl_soxx_trend_income import (
+        from quant_strategies.strategies.soxl_soxx_trend_income import (
             build_rebalance_plan as build_soxl_soxx_plan,
         )
-        from us_equity_strategies.strategies.tqqq_growth_income import (
+        from quant_strategies.strategies.tqqq_growth_income import (
             build_rebalance_plan as build_tqqq_plan,
         )
 

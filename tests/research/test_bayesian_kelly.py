@@ -8,7 +8,7 @@ import json
 import math
 import unittest
 
-from us_equity_strategies.research.bayesian_kelly import (
+from quant_strategies.research.bayesian_kelly import (
     B4Error, B4Observation, B4RebuildRequired, B4Spec, LOG_RETURN_UNIT,
     batch_b4, b4_fractional_target, b4_predictive_moments, initialise_b4,
     state_from_dict, state_to_dict, update_b4,

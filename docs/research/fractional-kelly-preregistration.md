@@ -1,6 +1,6 @@
 # Fractional Kelly registrations
 
-The [registration module](../../src/us_equity_strategies/research/fractional_kelly_preregistration.py)
+The [registration module](../../src/quant_strategies/research/fractional_kelly_preregistration.py)
 defines the trial inputs. The [trial ledger](kelly_trial_ledger.json) records
 separate identities for changes in signal construction.
 

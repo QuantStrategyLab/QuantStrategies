@@ -7,9 +7,9 @@ import os
 from pathlib import Path
 import unittest
 
-from us_equity_strategies.research.auto_portfolio_account import adapt_ibkr_account_input
+from quant_strategies.research.auto_portfolio_account import adapt_ibkr_account_input
 try:
-    from us_equity_strategies.research.auto_portfolio_preview import generate_joint_candidate, build_three_level_previews
+    from quant_strategies.research.auto_portfolio_preview import generate_joint_candidate, build_three_level_previews
 except ModuleNotFoundError as exc:
     if (exc.name not in {"quant_platform_kit.research_stats", "quant_platform_kit.research_stats.security_netting"}
             or os.environ.get("UES_REQUIRE_SECURITY_NETTING") == "1"):
@@ -257,8 +257,8 @@ class PreviewTests(unittest.TestCase):
 
     def test_candidate_path_never_calls_fitting_functions(self):
         from unittest.mock import patch
-        with patch('us_equity_strategies.research.portfolio_kelly_walk_forward.fit_portfolio_kelly',side_effect=AssertionError('fitting forbidden')), \
-             patch('us_equity_strategies.research.fractional_kelly_walk_forward.fit_fractional_kelly',side_effect=AssertionError('fitting forbidden')):
+        with patch('quant_strategies.research.portfolio_kelly_walk_forward.fit_portfolio_kelly',side_effect=AssertionError('fitting forbidden')), \
+             patch('quant_strategies.research.fractional_kelly_walk_forward.fit_fractional_kelly',side_effect=AssertionError('fitting forbidden')):
             self.assertEqual(build_three_level_previews(**packet_fixture())['previews']['balanced']['status'],'READY_SYNTHETIC_PREVIEW')
 
     def test_unsupported_input_type_does_not_hash_as_null(self):
@@ -294,7 +294,7 @@ class PreviewTests(unittest.TestCase):
         self.assertNotEqual(before['confirmation_binding']['preview_sha256'],after['confirmation_binding']['preview_sha256'])
 
     def test_preview_digest_excludes_hash_and_confirmation_receipt(self):
-        from us_equity_strategies.research.auto_portfolio_account import digest
+        from quant_strategies.research.auto_portfolio_account import digest
         preview=build_three_level_previews(**packet_fixture())['previews']['balanced']['p4_preview']
         body=deepcopy(preview)
         for key in ('preview_sha256','server_confirmation_ref','confirmed_at_utc','expires_at_utc'):

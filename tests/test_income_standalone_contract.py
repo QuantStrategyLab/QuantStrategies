@@ -3,11 +3,11 @@
 import pandas as pd
 from quant_platform_kit.common.models import PortfolioSnapshot, Position
 
-from us_equity_strategies.manifests import (
+from quant_strategies.manifests import (
     soxl_soxx_trend_income_manifest,
     tqqq_growth_income_manifest,
 )
-from us_equity_strategies.strategies import soxl_soxx_trend_income, tqqq_growth_income
+from quant_strategies.strategies import soxl_soxx_trend_income, tqqq_growth_income
 
 
 def _config(manifest, excluded):

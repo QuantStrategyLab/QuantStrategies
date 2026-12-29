@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from us_equity_strategies.ai_extensions import (
+from quant_strategies.ai_extensions import (
     CRISIS_REGIME_GUARD_MODULE,
     TACO_PANIC_REBOUND_MODULE,
     build_ai_extension_diagnostics,

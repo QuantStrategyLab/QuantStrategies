@@ -4,7 +4,7 @@ import pytest
 
 from datetime import datetime, timezone
 
-from us_equity_strategies.signals import runtime_market_signal_inputs as runtime_inputs
+from quant_strategies.signals import runtime_market_signal_inputs as runtime_inputs
 
 
 def test_runtime_market_signal_consumer_constants_are_exported():

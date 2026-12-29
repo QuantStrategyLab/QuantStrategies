@@ -8,9 +8,9 @@ from unittest.mock import patch
 
 from quant_platform_kit.common.strategy_contracts import StrategyContext
 
-from us_equity_strategies.combo_entrypoints import evaluate_us_equity_combo_leveraged
-from us_equity_strategies.combo_plugin_pipeline import apply_income_layer
-from us_equity_strategies.income_budget import IncomeBudgetError
+from quant_strategies.combo_entrypoints import evaluate_us_equity_combo_leveraged
+from quant_strategies.combo_plugin_pipeline import apply_income_layer
+from quant_strategies.income_budget import IncomeBudgetError
 
 
 def _income_config(**allocations: float) -> dict[str, object]:
@@ -78,7 +78,7 @@ class ComboIncomeOverlapTests(unittest.TestCase):
             runtime_config=_income_config(SGOV=1.0),
         )
         with patch(
-            "us_equity_strategies.combo_entrypoints.us_equity_combo_leveraged.compute_signals",
+            "quant_strategies.combo_entrypoints.us_equity_combo_leveraged.compute_signals",
             return_value=(
                 {"SGOV": 0.5, "SPY": 0.5},
                 "synthetic",

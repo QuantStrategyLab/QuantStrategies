@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from us_equity_strategies.research.soxl_soxx_offline_input_contract import (
+from quant_strategies.research.soxl_soxx_offline_input_contract import (
     OfflineInputContractError,
     load_offline_input,
 )

@@ -3,15 +3,15 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from us_equity_strategies import get_strategy_definitions
-from us_equity_strategies.catalog import (
+from quant_strategies import get_strategy_definitions
+from quant_strategies.catalog import (
     STRATEGY_CATALOG,
     US_EQUITY_COMBO_CORE_PROFILE,
     US_EQUITY_COMBO_PROFILE,
     US_EQUITY_COMBO_LEVERAGED_PROFILE,
     get_runtime_enabled_profiles,
 )
-from us_equity_strategies.runtime_adapters import (
+from quant_strategies.runtime_adapters import (
     BASE_RUNTIME_ADAPTERS,
     IBKR_PLATFORM,
     LONGBRIDGE_PLATFORM,
@@ -22,7 +22,7 @@ from us_equity_strategies.runtime_adapters import (
     FIRSTRADE_PLATFORM,
     get_platform_runtime_adapter,
 )
-from us_equity_strategies.signals import (
+from quant_strategies.signals import (
     MARKET_SIGNAL_CONSUMER_BY_STRATEGY_PROFILE,
     known_signal_consumers,
 )
@@ -75,8 +75,8 @@ FULL_MATRIX_PLATFORMS = frozenset(
     }
 )
 GOVERNED_SOURCE_ROOTS = (
-    Path(__file__).resolve().parents[1] / "src" / "us_equity_strategies" / "strategies",
-    Path(__file__).resolve().parents[1] / "src" / "us_equity_strategies" / "entrypoints",
+    Path(__file__).resolve().parents[1] / "src" / "quant_strategies" / "strategies",
+    Path(__file__).resolve().parents[1] / "src" / "quant_strategies" / "entrypoints",
 )
 
 

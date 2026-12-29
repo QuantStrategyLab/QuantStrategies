@@ -18,7 +18,7 @@ from pathlib import Path
 import sys
 from typing import Sequence
 
-from us_equity_strategies.research.c3_batch_a_existing_member_baseline import (
+from quant_strategies.research.c3_batch_a_existing_member_baseline import (
     evaluate_batch_a_existing_member_baselines,
     report_historical_batch_a_baselines,
 )
@@ -141,7 +141,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not args.historical_account_report:
             reason = "HISTORICAL_REPORT_OPT_IN_REQUIRED"
         else:
-            from us_equity_strategies.research import tqqq_core_trial_journal as journal
+            from quant_strategies.research import tqqq_core_trial_journal as journal
             try:
                 getattr(journal, builder_name)()
             except ValueError:
@@ -181,7 +181,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if capital_path_options is not None:
         kwargs["capital_path_options"] = capital_path_options
     if args.historical_account_report:
-        from us_equity_strategies.research.batch_a_dataset import load_price_snapshot_v2
+        from quant_strategies.research.batch_a_dataset import load_price_snapshot_v2
         try:
             if (pack is None or args.snapshot_input_root is None
                     or args.annual_risk_free_rate is None or args.annual_minimum_acceptable_return is None

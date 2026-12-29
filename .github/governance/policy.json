@@ -29,6 +29,6 @@
     ".github/workflows/",
     ".github/governance/",
     ".github/scripts/",
-    "src/us_equity_strategies/runtime_adapters.py"
+    "src/quant_strategies/runtime_adapters.py"
   ]
 }

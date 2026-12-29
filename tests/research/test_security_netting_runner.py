@@ -9,7 +9,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from us_equity_strategies.research.security_netting_runner import NettingSession, run_offline_security_netting
+from quant_strategies.research.security_netting_runner import NettingSession, run_offline_security_netting
 
 try:
     AVAILABLE = importlib.util.find_spec("quant_platform_kit.research_stats.security_netting") is not None
@@ -27,9 +27,9 @@ def spec(**kwargs):
 
 
 def test_synthetic_forward_book_holds_exact_units_and_does_not_earn_pending_return():
-    from us_equity_strategies.research.security_netting_runner import (
+    from quant_strategies.research.security_netting_runner import (
         new_synthetic_virtual_book, step_synthetic_virtual_book)
-    from us_equity_strategies.research.partial_rebalance import (
+    from quant_strategies.research.partial_rebalance import (
         NoPluginCorePolicyContext, CORE_ONLY_MAPPING_SHA256, CORE_ONLY_CONFIG_SHA256,
         CORE_ONLY_SOURCE_SHA256)
     context = NoPluginCorePolicyContext("TQQQ", "SYNTHETIC_ONLY", "ARTIFICIAL_FIXTURE", "a"*64,
@@ -52,7 +52,7 @@ def test_synthetic_forward_book_holds_exact_units_and_does_not_earn_pending_retu
 
 
 def test_synthetic_forward_book_rejects_real_context_and_corrupt_cash():
-    from us_equity_strategies.research.security_netting_runner import (
+    from quant_strategies.research.security_netting_runner import (
         new_synthetic_virtual_book, step_synthetic_virtual_book, validate_synthetic_virtual_book)
     book = new_synthetic_virtual_book("TQQQ", "R3", "2026-01-15")
     with pytest.raises(ValueError, match="SYNTHETIC_ONLY_POLICY_REQUIRED"):
@@ -66,7 +66,7 @@ def test_synthetic_forward_book_rejects_real_context_and_corrupt_cash():
 
 
 def test_syn001_book_pending_owner_and_full_candidate_semantics():
-    from us_equity_strategies.research.security_netting_runner import (
+    from quant_strategies.research.security_netting_runner import (
         new_synthetic_virtual_book, validate_synthetic_virtual_book)
     book = new_synthetic_virtual_book("TQQQ", "R0", "2026-01-15")
     hold = dict(profile="TQQQ", candidate="R0", decision_session="2026-01-15",
@@ -493,10 +493,10 @@ def test_b5_missing_consumer_entry():
 
 
 def b5_policy():
-    from us_equity_strategies.research.security_netting_runner import (
+    from quant_strategies.research.security_netting_runner import (
         DecisionSnapshot, RS04DecisionInput, RS04ResearchPolicy,
     )
-    from us_equity_strategies.research.partial_rebalance import HardPolicyContext, SecurityPolicy
+    from quant_strategies.research.partial_rebalance import HardPolicyContext, SecurityPolicy
     context = HardPolicyContext(
         (SecurityPolicy('A', True, 1., 'A', .9), SecurityPolicy('BOXX', False, 1., 'BOXX', .9)),
         .9, (('A', .9),), (), 'synthetic-original-policy', 'synthetic-classification', True,
@@ -514,7 +514,7 @@ def b5_policy():
 def b5_case(*, targets=None, returns=None, mode='PROPORTIONAL', lam=.5, band=.01,
             weights=None, fees=10., context=None, mandatory=False, forced=None):
     from dataclasses import replace
-    from us_equity_strategies.research.security_netting_runner import DecisionSnapshot
+    from quant_strategies.research.security_netting_runner import DecisionSnapshot
     base = b5_policy()
     weights = {'A': .4, 'BOXX': .58} if weights is None else weights
     targets = [{'A': .6, 'BOXX': .38}] if targets is None else targets
@@ -672,7 +672,7 @@ class B5UnreadReturns(B5Mapping):
 
 def test_b5_causal_order_real_selector_netter_and_report(monkeypatch):
     from dataclasses import replace
-    import us_equity_strategies.research.partial_rebalance as kernel
+    import quant_strategies.research.partial_rebalance as kernel
     import quant_platform_kit.research_stats.security_netting as netter
     import quant_platform_kit.research_stats.unified_report as reporting
     original_select, original_net, original_report = kernel.decide_partial_rebalance, netter.net_security_session, reporting.build_unified_net_report
@@ -790,7 +790,7 @@ def test_b5_post_fee_basis_is_explicitly_unsupported_never_relabelled():
 @pytest.mark.parametrize('mode', ['PROPORTIONAL', 'BAND_HOLD'])
 def test_a1_zero_cash_two_period_true_hold(mode, monkeypatch):
     from fractions import Fraction
-    from us_equity_strategies.research import partial_rebalance as kernel
+    from quant_strategies.research import partial_rebalance as kernel
     original = kernel.decide_partial_rebalance
     calls = []
 
@@ -825,8 +825,8 @@ def test_a1_three_securities_zero_cash_and_band_rounding_boundary(mode, monkeypa
     from dataclasses import replace
     from fractions import Fraction
     from quant_platform_kit.research_stats.security_netting import SecurityNettingSpec
-    from us_equity_strategies.research import partial_rebalance as kernel
-    from us_equity_strategies.research.security_netting_runner import DecisionSnapshot
+    from quant_strategies.research import partial_rebalance as kernel
+    from quant_strategies.research.security_netting_runner import DecisionSnapshot
     weights = {'A': .000002, 'B': .4, 'BOXX': .599998}
     target = {'A': .001002, 'B': .399, 'BOXX': .5999979}
     rows, options = b5_case(mode=mode, lam=0., band=.001, weights=weights, targets=[target],
@@ -946,11 +946,11 @@ def cvar_case(risk='TQQQ', sleeve='QQQM', *, probability=.07, budget=.03,
               mode='FULL', lam=.5, band=.01, target=None, anchor=True):
     """Independent synthetic oracle; no real prices, policy or account budget."""
     from dataclasses import replace
-    from us_equity_strategies.research.security_netting_runner import (
+    from quant_strategies.research.security_netting_runner import (
         DecisionSnapshot, RS04DecisionInput, RS04ResearchPolicy, RS04CVaRRequest,
     )
-    from us_equity_strategies.research.partial_rebalance import HardPolicyContext, SecurityPolicy
-    from us_equity_strategies.research.cvar_exposure_constraint import (
+    from quant_strategies.research.partial_rebalance import HardPolicyContext, SecurityPolicy
+    from quant_strategies.research.cvar_exposure_constraint import (
         TailDescriptor, JointScenario, ScenarioSet, CostSpec, TailPolicy, ApprovedAnchor, Action,
     )
     from quant_platform_kit.research_stats.security_netting import SecurityNettingSpec
@@ -1001,7 +1001,7 @@ def cvar_case(risk='TQQQ', sleeve='QQQM', *, probability=.07, budget=.03,
 @pytest.mark.parametrize('probability,expected_es', [(.07, .02021), (.03, -.01435)])
 def test_cvar_full_two_step_oracle(risk, sleeve, probability, expected_es):
     from dataclasses import replace
-    from us_equity_strategies.research.security_netting_runner import RS04ResearchPolicy
+    from quant_strategies.research.security_netting_runner import RS04ResearchPolicy
     rows, options = cvar_case(risk, sleeve, probability=probability)
     result = run_offline_security_netting(rows, **options)
     receipt = result['rs04_research']['decisions'][0]['cvar']
@@ -1072,7 +1072,7 @@ def test_cvar_hold_is_real_positions_or_direct_mandatory_anchor(mode, lam, band)
 
 def test_cvar_tightens_only_certified_segment_and_rechecks_original_formula():
     from decimal import Decimal as D, localcontext
-    from us_equity_strategies.research.cvar_exposure_constraint import (
+    from quant_strategies.research.cvar_exposure_constraint import (
         Action, DecisionBook, scenario_losses, weighted_cvar,
     )
     rows, options = cvar_case(budget=.005)
@@ -1103,7 +1103,7 @@ def test_cvar_tightens_only_certified_segment_and_rechecks_original_formula():
 @pytest.mark.parametrize('anchor_bad', ['absent', 'unapproved', 'risk_increase', 'cash_failure', 'tail_failure'])
 def test_cvar_no_certified_anchor_never_executes_or_reads_actual(mode, anchor_bad):
     from dataclasses import replace
-    from us_equity_strategies.research.cvar_exposure_constraint import Action
+    from quant_strategies.research.cvar_exposure_constraint import Action
     rows, options = cvar_case(mode=mode, lam=0., budget=.005)
     def bad(request):
         anchor = request.anchor
@@ -1227,8 +1227,8 @@ def test_cvar_zero_residual_target_never_borrows_or_sells_boxx_for_free(target):
 
 def test_cvar_selection_finishes_before_actual_return_and_real_fee_book_recurses(monkeypatch):
     from dataclasses import replace
-    import us_equity_strategies.research.security_netting_runner as runner
-    import us_equity_strategies.research.cvar_exposure_constraint as kernel
+    import quant_strategies.research.security_netting_runner as runner
+    import quant_strategies.research.cvar_exposure_constraint as kernel
     import quant_platform_kit.research_stats.security_netting as qpk
     original_select, original_tail, original_net = runner._rs04_select, runner._rs04_constrain_tail, qpk.net_security_session
     original_kernel = kernel.constrain_tail_target
@@ -1327,7 +1327,7 @@ def test_cvar_forecast_feasible_does_not_exempt_actual_fee_cash_failure():
 
 def test_cvar_absent_request_has_complete_b5_payload_and_call_compatibility(monkeypatch):
     from dataclasses import replace
-    import us_equity_strategies.research.cvar_exposure_constraint as kernel
+    import quant_strategies.research.cvar_exposure_constraint as kernel
     def forbidden(*args, **kwargs):
         raise AssertionError('absent request must never call CVaR')
     monkeypatch.setattr(kernel, 'constrain_tail_target', forbidden)
@@ -1347,7 +1347,7 @@ def test_cvar_absent_request_has_complete_b5_payload_and_call_compatibility(monk
 def test_cvar_zero_cash_two_period_true_hold_uses_a1_conserving_book(mode, lam, band, monkeypatch):
     from dataclasses import replace
     from fractions import Fraction
-    import us_equity_strategies.research.cvar_exposure_constraint as kernel
+    import quant_strategies.research.cvar_exposure_constraint as kernel
     original = kernel.constrain_tail_target
     books = []
     def select(*args, **kwargs):
@@ -1403,7 +1403,7 @@ def test_cvar_actual_hold_control_and_wrong_second_fill_are_different_endpoints(
 
 def test_cvar_anchor_original_boxx_cap_is_preserved():
     from dataclasses import replace
-    from us_equity_strategies.research.cvar_exposure_constraint import Action
+    from quant_strategies.research.cvar_exposure_constraint import Action
     rows, options = cvar_case(budget=.005)
     first = options['rs04_research_policy'].decisions[0]
     context = replace(first.hard_policy_context, securities=tuple(
@@ -1419,7 +1419,7 @@ def cvar_a1_book_case(*, nav=100.000000009, cash=0., mode='PROPORTIONAL', budget
                       fixed=False):
     """Known dollars and forecasts, including a second close with true HOLD."""
     from dataclasses import replace
-    from us_equity_strategies.research.cvar_exposure_constraint import JointScenario
+    from quant_strategies.research.cvar_exposure_constraint import JointScenario
     weights = {'TQQQ': .25, 'QQQM': 0., 'BOXX': .75}
     target = weights | {'TQQQ': .2} if fixed else weights
     rows, options = cvar_case(mode=mode, lam=0., target=target, budget=budget, anchor=False)
@@ -1474,7 +1474,7 @@ def test_cvar_a1_actual_book_budget_boundary():
 def test_cvar_a1_native_money_certificate_boundaries(gap, cash, fixed, monkeypatch):
     from dataclasses import replace
     from fractions import Fraction as F
-    import us_equity_strategies.research.security_netting_runner as runner
+    import quant_strategies.research.security_netting_runner as runner
     # The fixed first target pays nonzero 10/2 bps fees. Second close is HOLD.
     budget = .10005 + cash * .000002 + 4e-11 if fixed else .125
     rows, options = cvar_a1_book_case(nav=100. + gap, cash=cash, budget=budget, fixed=fixed)
@@ -1538,7 +1538,7 @@ def test_cvar_a1_wide_budget_does_not_reject_reconciled_native_gap():
 def test_cvar_a1_normalized_mandatory_anchor_is_not_native_certification():
     from dataclasses import replace
     from fractions import Fraction as F
-    from us_equity_strategies.research.cvar_exposure_constraint import ApprovedAnchor, Action
+    from quant_strategies.research.cvar_exposure_constraint import ApprovedAnchor, Action
     budget = .10005000004
     rows, options = cvar_a1_book_case(budget=budget)
     policy = options['rs04_research_policy']
@@ -1561,8 +1561,8 @@ def test_cvar_a1_normalized_mandatory_anchor_is_not_native_certification():
 
 def test_r0_r3_explicit_admission_native_cash_fees_and_next_book():
     from dataclasses import asdict, replace
-    from us_equity_strategies.research.partial_rebalance import RetrospectivePolicyContext
-    from us_equity_strategies.research.security_netting_runner import RS04RetrospectiveResearchPolicy
+    from quant_strategies.research.partial_rebalance import RetrospectivePolicyContext
+    from quant_strategies.research.security_netting_runner import RS04RetrospectiveResearchPolicy
     rows, options = b5_case(targets=[{'A': .6, 'BOXX': .38}]*2,
                            returns=[{'A': .1, 'BOXX': .02}, {'A': -.2, 'BOXX': .03}], fees=5.)
     old = options['rs04_research_policy']
@@ -1624,7 +1624,7 @@ def test_SA1_real_snapshot_receipt_ledger_alignment():
     serialized = json.dumps(result, sort_keys=True, default=str)
     before = hashlib.sha256(serialized.encode()).hexdigest()
     # Test-only off/on call to the existing pure extractor on a real decision.
-    from us_equity_strategies.research.security_netting_runner import _rs04_select, _rs04_receipt
+    from quant_strategies.research.security_netting_runner import _rs04_select, _rs04_receipt
     policy = options['rs04_research_policy']
     input_before = asdict(policy)
     decision = _rs04_select(policy, policy.decisions[0], policy.opening)

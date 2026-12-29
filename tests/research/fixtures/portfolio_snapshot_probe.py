@@ -40,11 +40,11 @@ def guard(event,args):
 
 sys.addaudithook(guard)
 from test_portfolio_intraday_state_io import intraday_fixture
-from us_equity_strategies.research.portfolio_event_journal import PortfolioEventJournal
-from us_equity_strategies.research.portfolio_intraday_state_io import (
+from quant_strategies.research.portfolio_event_journal import PortfolioEventJournal
+from quant_strategies.research.portfolio_intraday_state_io import (
     initialize_portfolio_event_state, read_portfolio_event_state,
 )
-from us_equity_strategies.research.portfolio_state_snapshot import (
+from quant_strategies.research.portfolio_state_snapshot import (
     save_intraday_state_snapshot, restore_intraday_state_snapshot,
 )
 

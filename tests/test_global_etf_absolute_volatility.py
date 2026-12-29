@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from us_equity_strategies.research import global_etf_absolute_volatility as candidate
+from quant_strategies.research import global_etf_absolute_volatility as candidate
 
 
 def history(amplitude=0.03):

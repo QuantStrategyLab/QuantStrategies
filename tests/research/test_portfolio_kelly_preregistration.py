@@ -5,8 +5,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from us_equity_strategies.research import fractional_kelly_preregistration as single
-from us_equity_strategies.research import portfolio_kelly_preregistration as pk
+from quant_strategies.research import fractional_kelly_preregistration as single
+from quant_strategies.research import portfolio_kelly_preregistration as pk
 
 P = pk.PREREGISTRATIONS["rs06-kelly-portfolio-v1"]
 

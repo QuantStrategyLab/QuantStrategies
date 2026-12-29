@@ -1,8 +1,8 @@
 import pytest
 from quant_platform_kit.common.strategy_contracts import StrategyContext
 
-from us_equity_strategies.entrypoints import evaluate_soxl_soxx_trend_income
-from us_equity_strategies.option_overlay_retirement import OptionOverlayRetiredError
+from quant_strategies.entrypoints import evaluate_soxl_soxx_trend_income
+from quant_strategies.option_overlay_retirement import OptionOverlayRetiredError
 
 
 @pytest.mark.parametrize("enabled", [False, True])

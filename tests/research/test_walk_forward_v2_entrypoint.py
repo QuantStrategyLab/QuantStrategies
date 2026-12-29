@@ -6,8 +6,8 @@ import socket
 
 import pytest
 
-from us_equity_strategies.research import walk_forward_v2_entrypoint as entry
-from us_equity_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
+from quant_strategies.research import walk_forward_v2_entrypoint as entry
+from quant_strategies.research.fractional_kelly_walk_forward_plan import WalkForwardPlan
 from tests.research.test_r2_cv_leakage_v2 import _dates, _evaluate, stats
 
 
@@ -43,14 +43,14 @@ def test_original_protocol_and_core_match_without_full_m2_attestation():
     assert check["m2_consumer_attested"] is False
     assert len(check["verified_sha256"]) == 11
     assert check["verified_sha256"][
-        "src/us_equity_strategies/research/fractional_kelly_walk_forward.py"
-    ] == "7e5892d59fd9c1243a5433b4c87b616d0805ed14130d24d65850bbfc8734ec74"
+        "src/quant_strategies/research/fractional_kelly_walk_forward.py"
+    ] == "55bc9b93fd06c415526f07b0cf5214d9dcb0318bf491ea0a9b017389319a2768"
 
 
 @pytest.mark.parametrize("target", [
     entry.PROTOCOL_JSON, entry.PROTOCOL_MD,
-    "src/us_equity_strategies/research/partial_rebalance.py",
-    "src/us_equity_strategies/research/fractional_kelly_walk_forward.py",
+    "src/quant_strategies/research/partial_rebalance.py",
+    "src/quant_strategies/research/fractional_kelly_walk_forward.py",
 ])
 @pytest.mark.parametrize("mutation", ["missing", "changed"])
 def test_missing_or_changed_frozen_bytes_fail_closed(tmp_path, target, mutation):
@@ -66,9 +66,9 @@ def test_missing_or_changed_frozen_bytes_fail_closed(tmp_path, target, mutation)
 
 def test_hash_mismatch_prevents_evaluator_dispatch(tmp_path, monkeypatch):
     root = _copy_frozen(tmp_path)
-    (root / "src/us_equity_strategies/income_layer.py").write_bytes(b"tampered")
+    (root / "src/quant_strategies/income_layer.py").write_bytes(b"tampered")
     monkeypatch.setattr(entry, "_repository_root", lambda: root)
-    from us_equity_strategies.research import fractional_kelly_walk_forward_v2 as single
+    from quant_strategies.research import fractional_kelly_walk_forward_v2 as single
     monkeypatch.setattr(single, "evaluate_fractional_kelly_walk_forward",
                         lambda **kwargs: pytest.fail("must reject before evaluation"))
     with pytest.raises(ValueError, match="M2_FROZEN_HASH_MISMATCH"):

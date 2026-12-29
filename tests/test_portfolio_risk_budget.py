@@ -4,7 +4,7 @@ import math
 
 import pytest
 
-from us_equity_strategies.portfolio_risk_budget import (
+from quant_strategies.portfolio_risk_budget import (
     SCHEMA_VERSION,
     PortfolioAssetRiskSpec,
     PortfolioRiskBudgetPolicy,

@@ -7,11 +7,11 @@ from datetime import date
 
 import pytest
 
-from us_equity_strategies.research.rs04_b3 import State, advance
-from us_equity_strategies.research.rs04_b3_live import (
+from quant_strategies.research.rs04_b3 import State, advance
+from quant_strategies.research.rs04_b3_live import (
     LiveRuleAdapter, binding_report, compare_recorded_decisions, default_config,
 )
-from us_equity_strategies.research.rs04_b3_runner import replay, synthetic_sessions
+from quant_strategies.research.rs04_b3_runner import replay, synthetic_sessions
 
 
 # Exact code-only source fixture from UES 4a3943883cd6b5bbfe32a559e56a91b40a81b7ce.
@@ -158,14 +158,14 @@ _SOXL_4A394388_SOURCE_ZLIB_B85 = (
 def test_defaults_keep_live_layers_and_binding_does_not_claim_effective_config():
     # The current observation change is not a historical source attestation.
     expected_current = {
-        "SOXL": ("9675f56e9ea0d4be36751b52ec22951ddc29e2546e305a1e5b1aab5c6d60baf4", False),
-        "TQQQ": ("90e8ded53a2e4389f6060d88cfd232046d90e6775dda47379e8d06415b2cbf42", True),
+        "SOXL": ("fd9249ecc8a7ba41cc6bf576fb412f4c2b9fcc2acc14ff307d5fa4a26425ad9d", False),
+        "TQQQ": ("310af251cb96be8d5a397ea92a1416fb22e2e5ed307e22878231f1823af558a9", False),
     }
     historical = {
         "SOXL": "4831c9ab84f2373579e2cf118e880e13f369cfdf14141db0bf06424508f1c4ef",
         "TQQQ": "90e8ded53a2e4389f6060d88cfd232046d90e6775dda47379e8d06415b2cbf42",
     }
-    from us_equity_strategies.research.rs04_b3_live import EFFECTIVE_STRATEGY_SOURCE_SHA256
+    from quant_strategies.research.rs04_b3_live import EFFECTIVE_STRATEGY_SOURCE_SHA256
     assert EFFECTIVE_STRATEGY_SOURCE_SHA256 == historical
     for profile in ("SOXL", "TQQQ"):
         config = default_config(profile)
@@ -184,8 +184,8 @@ def test_defaults_keep_live_layers_and_binding_does_not_claim_effective_config()
 
 
 def test_historical_soxl_source_fixture_keeps_original_positive_binding(monkeypatch):
-    from us_equity_strategies.research import rs04_b3_live
-    from us_equity_strategies.strategies import soxl_soxx_trend_income
+    from quant_strategies.research import rs04_b3_live
+    from quant_strategies.strategies import soxl_soxx_trend_income
 
     historical = zlib.decompress(base64.b85decode(_SOXL_4A394388_SOURCE_ZLIB_B85))
     assert len(historical) == 51311
@@ -216,12 +216,12 @@ def test_historical_soxl_source_fixture_keeps_original_positive_binding(monkeypa
         assert report["strategy_evidence_date"] == "2026-10-11"
         assert report["current_live_readback_performed"] is False
     assert hashlib.sha256(original_read(source_path)).hexdigest() == (
-        "9675f56e9ea0d4be36751b52ec22951ddc29e2546e305a1e5b1aab5c6d60baf4"
+        "fd9249ecc8a7ba41cc6bf576fb412f4c2b9fcc2acc14ff307d5fa4a26425ad9d"
     )
 
 
 def test_binding_report_rejects_synthetic_source_changes(monkeypatch):
-    from us_equity_strategies.research import rs04_b3_live
+    from quant_strategies.research import rs04_b3_live
     original_read = rs04_b3_live.Path.read_bytes
 
     def changed_source(path):
@@ -241,8 +241,8 @@ def test_binding_report_rejects_synthetic_source_changes(monkeypatch):
 
 @pytest.mark.parametrize("signal_price", [120., 107., 97.])
 def test_soxl_adapter_calls_original_rule_with_own_equity_and_income_layer(signal_price):
-    from us_equity_strategies.strategies.soxl_soxx_trend_income import build_rebalance_plan
-    from us_equity_strategies.research.kelly_core_return_generator import _filtered_kwargs
+    from quant_strategies.strategies.soxl_soxx_trend_income import build_rebalance_plan
+    from quant_strategies.research.kelly_core_return_generator import _filtered_kwargs
     rows = synthetic_sessions(2)
     indicators = {s.lower(): {"price": 120., "ma_trend": 100., "ma20": 110.,
                              "ma20_slope": 1., "rsi14": 50., "bollinger_upper": 150.,
@@ -288,7 +288,7 @@ def test_adapter_never_fills_missing_history_with_zero_or_silently_clips_cap():
 
 
 def test_de_risk_only_blocks_mr_without_changing_default_b3():
-    from us_equity_strategies.research.rs04_b3 import Features
+    from quant_strategies.research.rs04_b3 import Features
     f = Features(date(2020, 1, 1), date(2020, 1, 1), 100., 100., 0., 15., .3, 5., 2., 100.)
     state = State(regime="RANGE")
     kw = dict(decision=date(2020, 1, 2), index=1, profile="SOXL", baseline={"SOXL": .6}, held={})

@@ -3,7 +3,7 @@ from copy import deepcopy
 
 import pytest
 
-from us_equity_strategies.research.auto_portfolio_account import (
+from quant_strategies.research.auto_portfolio_account import (
     adapt_ibkr_account_input, assess_ibkr_readonly_account_input, digest,
 )
 from test_auto_portfolio_preview import account_fixture

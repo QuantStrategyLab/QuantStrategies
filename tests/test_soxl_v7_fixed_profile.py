@@ -15,11 +15,11 @@ from quant_platform_kit.common.capital_base import (
 from quant_platform_kit.common.models import PortfolioSnapshot
 from quant_platform_kit.common.strategy_contracts import StrategyContext
 from quant_platform_kit.risk.contracts import CandidateRiskIdentity
-from us_equity_strategies import get_runtime_enabled_profiles, get_strategy_entrypoint
-from us_equity_strategies.entrypoints import (
+from quant_strategies import get_runtime_enabled_profiles, get_strategy_entrypoint
+from quant_strategies.entrypoints import (
     build_soxl_soxx_core_only_p2_v7_execution_decision,
 )
-from us_equity_strategies.v7_soxl_profile import (
+from quant_strategies.v7_soxl_profile import (
     SOXL_SOXX_CORE_ONLY_P2_V7_PROFILE,
     V7_CONFIG_SHA256,
     V7_FROZEN_RUNTIME_CONFIG,

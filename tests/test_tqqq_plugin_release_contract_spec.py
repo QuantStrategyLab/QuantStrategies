@@ -26,7 +26,7 @@ from quant_platform_kit.common.strategy_risk_state import (
     StrategyRiskStateStore,
     build_strategy_risk_state_transition,
 )
-from us_equity_strategies.strategies.tqqq_dual_drive_core import (
+from quant_strategies.strategies.tqqq_dual_drive_core import (
     DualDriveCoreInput,
     decide_tqqq_dual_drive,
     decide_tqqq_preplugin_risk_on,
@@ -548,7 +548,7 @@ def _toy_alpha(prior, observation, input_sha256):
     if (observation.account_scope, observation.source_revision, observation.predicate_sha256,
             observation.config_sha256) != ("synthetic", _REVISION, _PREDICATE_SHA256, _CONFIG):
         raise ValueError("FOREIGN_OBSERVATION_SCOPE_OR_SOURCE")
-    source = Path(__file__).resolve().parents[1] / "src/us_equity_strategies/strategies/tqqq_dual_drive_core.py"
+    source = Path(__file__).resolve().parents[1] / "src/quant_strategies/strategies/tqqq_dual_drive_core.py"
     if hashlib.sha256(source.read_bytes()).hexdigest() != _PREDICATE_SHA256:
         raise ValueError("FROZEN_PREDICATE_SOURCE_CHANGED")
     for session in (observation.signal_session, observation.effective_session, observation.expires_session):

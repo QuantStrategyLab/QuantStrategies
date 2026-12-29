@@ -6,10 +6,10 @@ import json
 import unittest
 
 from test_auto_portfolio_preview import packet_fixture, ROOT
-from us_equity_strategies.research.funded_portfolio_preview import (
+from quant_strategies.research.funded_portfolio_preview import (
     adapt_cash_evidence, build_three_level_funded_previews, _order_fee,
 )
-from us_equity_strategies.research.cvar_exposure_constraint import ExposureCap, JointScenario
+from quant_strategies.research.cvar_exposure_constraint import ExposureCap, JointScenario
 
 
 def header():
@@ -149,7 +149,7 @@ class OrderCostTests(unittest.TestCase):
 
     def test_order_fee_preview_does_not_claim_event_liquidation_contract(self):
         from test_portfolio_risk_events_preview import event_fixture, evaluate
-        from us_equity_strategies.research.auto_portfolio_account import digest
+        from quant_strategies.research.auto_portfolio_account import digest
         packet,context = event_fixture(held=True)
         packet['execution_rules']['fees'] = order_cost_fixture()['execution_rules']['fees']
         context['observations']['fee_evidence_sha256'] = digest(packet['execution_rules']['fees'])
@@ -158,7 +158,7 @@ class OrderCostTests(unittest.TestCase):
 
     def test_explicit_single_account_liquidation_does_not_charge_minimum_per_sleeve(self):
         from test_portfolio_risk_events_preview import event_fixture, evaluate
-        from us_equity_strategies.research.auto_portfolio_account import digest
+        from quant_strategies.research.auto_portfolio_account import digest
         packet,context = event_fixture(held=True)
         fees = order_cost_fixture()['execution_rules']['fees']
         for sides in fees['terms_by_symbol'].values():
@@ -467,7 +467,7 @@ class FundedPreviewTests(unittest.TestCase):
         import ast
         import __future__
         from types import SimpleNamespace
-        from us_equity_strategies.research.funded_portfolio_preview import CASH_TAGS
+        from quant_strategies.research.funded_portfolio_preview import CASH_TAGS
         source=ROOT/'tests/research/fixtures/ibkr_cash_selector.py'
         names={'_normalize_account_ids','_matches_account','_coerce_float','_cash_value_for_currency'}
         parsed=ast.parse(source.read_text())

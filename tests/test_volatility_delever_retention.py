@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from us_equity_strategies.volatility_delever_retention import resolve_volatility_delever_retention
+from quant_strategies.volatility_delever_retention import resolve_volatility_delever_retention
 
 
 def _context(**values):

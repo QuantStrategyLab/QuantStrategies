@@ -8,7 +8,7 @@ import pytest
 
 _SOURCE = (
     Path(__file__).resolve().parents[1]
-    / "src/us_equity_strategies/strategies/global_etf_rotation.py"
+    / "src/quant_strategies/strategies/global_etf_rotation.py"
 )
 _SPEC = importlib.util.spec_from_file_location("global_etf_timestamp_test", _SOURCE)
 strategy = importlib.util.module_from_spec(_SPEC)

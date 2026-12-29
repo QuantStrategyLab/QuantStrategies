@@ -16,7 +16,7 @@ def test_path_defaults_and_overrides(tmp_path):
     }
     environment = {"PATH": os.environ["PATH"], "PYTHONPATH": str(root / "src")}
     defaults = "\n".join([
-        "from us_equity_strategies.research import r3_joint_evidence as r3",
+        "from quant_strategies.research import r3_joint_evidence as r3",
         *[f"assert not r3.{attribute}.is_absolute()" for attribute in variables.values()],
     ])
     subprocess.run([sys.executable, "-c", defaults], env=environment, check=True)
@@ -24,7 +24,7 @@ def test_path_defaults_and_overrides(tmp_path):
     configured = "\n".join([
         "import os",
         "from pathlib import Path",
-        "from us_equity_strategies.research import r3_joint_evidence as r3",
+        "from quant_strategies.research import r3_joint_evidence as r3",
         *[f"assert r3.{attribute} == Path(os.environ[{name!r}])" for name, attribute in variables.items()],
     ])
     subprocess.run([sys.executable, "-c", configured], env=environment, check=True)

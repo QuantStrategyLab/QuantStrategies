@@ -2,7 +2,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-QPK_REVISION = "52adab68d6109cf93941ae21a39914cfa37e00e3"
+QPK_REVISION = "115da9ff6f3d95fd7eca890408119ed0a3ad9b03"
 QPK_URL = (
     "quant-platform-kit @ git+https://github.com/QuantStrategyLab/"
     f"QuantPlatformKit.git@{QPK_REVISION}"
@@ -31,7 +31,7 @@ def test_qpk_pin_lock_and_ci_are_dependency_enabled() -> None:
 
     packages = {package["name"]: package for package in lock["package"]}
     locked_qpk = packages["quant-platform-kit"]
-    locked_strategy = packages["us-equity-strategies"]
+    locked_strategy = packages["quant-strategies"]
     assert locked_qpk["source"]["git"] == (
         "https://github.com/QuantStrategyLab/QuantPlatformKit.git"
         f"?rev={QPK_REVISION}#{QPK_REVISION}"

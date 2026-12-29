@@ -9,9 +9,9 @@ from pathlib import Path
 
 import pytest
 
-import us_equity_strategies.research.r3_joint_evidence as r3
+import quant_strategies.research.r3_joint_evidence as r3
 
-from us_equity_strategies.research.r3_joint_evidence import (
+from quant_strategies.research.r3_joint_evidence import (
     ALIGNED_DATES_SHA256,
     CONTRACT_VERSION,
     PROFILE_CANONICAL_JSON,
@@ -43,11 +43,11 @@ from us_equity_strategies.research.r3_joint_evidence import (
     persist_bundle,
     validate_bundle,
 )
-from us_equity_strategies.research.tqqq_offline_input_contract import (
+from quant_strategies.research.tqqq_offline_input_contract import (
     InputRow,
     OfflineInput,
 )
-from us_equity_strategies.research.tqqq_typed_baseline_result import (
+from quant_strategies.research.tqqq_typed_baseline_result import (
     run_typed_baseline,
 )
 
@@ -602,7 +602,7 @@ def test_sell_costs_and_terminal_exposure_do_not_invent_liquidation() -> None:
 
 def test_paired_monte_carlo_uses_one_joint_path_for_both_strategies() -> None:
     vector = tuple(0.01 if index % 3 else -0.02 for index in range(12))
-    from us_equity_strategies.research.r3_joint_evidence import _paired_monte_carlo
+    from quant_strategies.research.r3_joint_evidence import _paired_monte_carlo
 
     result = _paired_monte_carlo(
         {"C2_5": vector},
@@ -636,7 +636,7 @@ def test_strict_json_rejects_duplicate_keys() -> None:
 def test_atomic_replace_failure_leaves_no_authoritative_sidecar(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import us_equity_strategies.research.r3_joint_evidence as r3
+    import quant_strategies.research.r3_joint_evidence as r3
 
     def fail_replace(source: object, destination: object) -> None:
         raise OSError("injected")
@@ -664,7 +664,7 @@ def test_thin_cli_emits_only_terminal_summary(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     import scripts.run_r3_joint_evidence as cli
-    from us_equity_strategies.research.r3_joint_evidence import PersistedPaths
+    from quant_strategies.research.r3_joint_evidence import PersistedPaths
 
     bundle = _minimal_bundle()
     paths = PersistedPaths(tmp_path / "bundle", tmp_path / "sidecar", tmp_path / "readback")
@@ -703,7 +703,7 @@ def test_cli_exit_code_distinguishes_failure_negative_evidence_and_success(
     expected_exit: int,
 ) -> None:
     import scripts.run_r3_joint_evidence as cli
-    from us_equity_strategies.research.r3_joint_evidence import PersistedPaths
+    from quant_strategies.research.r3_joint_evidence import PersistedPaths
 
     bundle = _minimal_bundle()
     bundle["terminal"] = {
@@ -731,7 +731,7 @@ def test_source_commit_uses_injected_clean_exact_revision_and_fails_closed() -> 
             (
                 "cat-file",
                 "-e",
-                f"{TEST_SOURCE_COMMIT}:src/us_equity_strategies/research/r3_joint_evidence.py",
+                f"{TEST_SOURCE_COMMIT}:src/quant_strategies/research/r3_joint_evidence.py",
             ): b"",
             (
                 "cat-file",
@@ -748,7 +748,7 @@ def test_source_commit_uses_injected_clean_exact_revision_and_fails_closed() -> 
 
     def dirty_git(root: Path, arguments: tuple[str, ...]) -> bytes:
         if arguments == ("status", "--porcelain=v1", "--untracked-files=all"):
-            return b" M src/us_equity_strategies/research/r3_joint_evidence.py\0"
+            return b" M src/quant_strategies/research/r3_joint_evidence.py\0"
         return clean_git(root, arguments)
 
     with pytest.raises(R3EvidenceError, match="SOURCE_CHECKOUT_DIRTY"):
@@ -882,7 +882,7 @@ def test_cli_passes_only_explicit_identity_paths_and_fails_on_terminal_strategy_
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     import scripts.run_r3_joint_evidence as cli
-    from us_equity_strategies.research.r3_joint_evidence import PersistedPaths
+    from quant_strategies.research.r3_joint_evidence import PersistedPaths
 
     contract = tmp_path / "contract.md"
     prompt = tmp_path / "prompt.md"

@@ -1,7 +1,7 @@
 import pytest
 
-from us_equity_strategies.option_overlay import option_overlay_default_config
-from us_equity_strategies.option_overlay_retirement import (
+from quant_strategies.option_overlay import option_overlay_default_config
+from quant_strategies.option_overlay_retirement import (
     OptionOverlayRetiredError,
     validate_retired_option_inputs,
 )

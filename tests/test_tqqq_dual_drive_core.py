@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 
 def _input(**overrides):
-    from us_equity_strategies.strategies.tqqq_dual_drive_core import DualDriveCoreInput
+    from quant_strategies.strategies.tqqq_dual_drive_core import DualDriveCoreInput
 
     values = {
         "qqq_price": 101.0,
@@ -46,7 +46,7 @@ def _input(**overrides):
 
 class TqqqDualDriveCoreTests(unittest.TestCase):
     def test_decide_preserves_each_explicit_zero_weight(self):
-        from us_equity_strategies.strategies.tqqq_dual_drive_core import decide_tqqq_dual_drive
+        from quant_strategies.strategies.tqqq_dual_drive_core import decide_tqqq_dual_drive
 
         for tqqq_weight, unlevered_weight, tqqq_value, unlevered_value in (
             (0.0, 0, 0.0, 0.0),
@@ -64,7 +64,7 @@ class TqqqDualDriveCoreTests(unittest.TestCase):
                 self.assertEqual(decision.reserved, 2_000.0)
 
     def test_decide_none_weights_keep_original_defaults(self):
-        from us_equity_strategies.strategies.tqqq_dual_drive_core import decide_tqqq_dual_drive
+        from quant_strategies.strategies.tqqq_dual_drive_core import decide_tqqq_dual_drive
 
         for tqqq_weight, unlevered_weight, tqqq_value, unlevered_value in (
             (None, None, 45_000.0, 45_000.0),
@@ -80,7 +80,7 @@ class TqqqDualDriveCoreTests(unittest.TestCase):
                 self.assertEqual(decision.target_unlevered_value, unlevered_value)
 
     def test_planner_preserves_zero_weights_and_missing_defaults(self):
-        from us_equity_strategies.strategies.tqqq_growth_income import build_rebalance_plan
+        from quant_strategies.strategies.tqqq_growth_income import build_rebalance_plan
 
         history = [
             {"close": 100.0 + index * 0.5, "high": 101.0 + index * 0.5, "low": 99.0 + index * 0.5}
@@ -120,7 +120,7 @@ class TqqqDualDriveCoreTests(unittest.TestCase):
                 self.assertEqual(plan["reserved"], 2_000.0)
 
     def test_decide_applies_macro_then_crisis_then_volatility_retention(self):
-        from us_equity_strategies.strategies.tqqq_dual_drive_core import decide_tqqq_dual_drive
+        from quant_strategies.strategies.tqqq_dual_drive_core import decide_tqqq_dual_drive
 
         decision = decide_tqqq_dual_drive(
             _input(
@@ -141,7 +141,7 @@ class TqqqDualDriveCoreTests(unittest.TestCase):
         self.assertEqual(decision.volatility_trigger_reason, "entry_threshold")
 
     def test_decide_crisis_defense_prevents_volatility_redirect(self):
-        from us_equity_strategies.strategies.tqqq_dual_drive_core import decide_tqqq_dual_drive
+        from quant_strategies.strategies.tqqq_dual_drive_core import decide_tqqq_dual_drive
 
         decision = decide_tqqq_dual_drive(
             _input(
@@ -157,7 +157,7 @@ class TqqqDualDriveCoreTests(unittest.TestCase):
         self.assertFalse(decision.volatility_triggered)
 
     def test_live_plan_delegates_to_the_real_core_once(self):
-        from us_equity_strategies.strategies import tqqq_growth_income
+        from quant_strategies.strategies import tqqq_growth_income
 
         history = [
             {"close": 100.0 + index * 0.5, "high": 101.0 + index * 0.5, "low": 99.0 + index * 0.5}

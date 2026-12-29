@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from us_equity_strategies.research import real_trial_ledger_adapter as adapter
-from us_equity_strategies.research import trial_overfitting_report as original
+from quant_strategies.research import real_trial_ledger_adapter as adapter
+from quant_strategies.research import trial_overfitting_report as original
 
 
 def digest(value):

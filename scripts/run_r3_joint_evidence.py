@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 from typing import Sequence
 
-from us_equity_strategies.research.r3_joint_evidence import (
+from quant_strategies.research.r3_joint_evidence import (
     CONTRACT_PATH,
     R3EvidenceError,
     WORKER_PROMPT_PATH,

@@ -9,9 +9,9 @@ from quant_platform_kit.common.models import PortfolioSnapshot, Position
 from quant_platform_kit.risk.contracts import CandidateRiskIdentity, RiskAction, RuntimeRiskLimits
 from quant_platform_kit.common.strategy_contracts import PositionTarget, StrategyContext, StrategyDecision
 
-import us_equity_strategies.entrypoints as entrypoints
-import us_equity_strategies.entrypoints._common as common
-from us_equity_strategies.entrypoints._common import apply_risk_gate
+import quant_strategies.entrypoints as entrypoints
+import quant_strategies.entrypoints._common as common
+from quant_strategies.entrypoints._common import apply_risk_gate
 
 
 _SOXL_ASSETS = ("SOXL", "SOXX", "BOXX", "SCHD", "DGRO", "SGOV", "SPYI", "QQQI", "QQQ")

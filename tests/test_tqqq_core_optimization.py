@@ -8,10 +8,10 @@ from unittest.mock import patch
 
 import pytest
 
-from us_equity_strategies.research import tqqq_core_optimization as optimization
-from us_equity_strategies.research.tqqq_offline_input_contract import InputRow, OfflineInput
-from us_equity_strategies.research.tqqq_typed_baseline_result import run_typed_baseline
-from us_equity_strategies.research.tqqq_core_optimization import (
+from quant_strategies.research import tqqq_core_optimization as optimization
+from quant_strategies.research.tqqq_offline_input_contract import InputRow, OfflineInput
+from quant_strategies.research.tqqq_typed_baseline_result import run_typed_baseline
+from quant_strategies.research.tqqq_core_optimization import (
     BASELINE_WINDOW_DAYS,
     CANDIDATE_WINDOWS,
     PLUGIN_CONTROL,

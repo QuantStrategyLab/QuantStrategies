@@ -19,7 +19,7 @@ def test_drift_workflow_wires_real_snapshot_history_and_preflight_bundle() -> No
     assert '"head_branch": "main"' in workflow
     assert '"path": ".github/workflows/publish-snapshot-artifacts.yml"' in workflow
     assert '"conclusion": "success"' in workflow
-    assert '"QuantStrategyLab/UsEquitySnapshotPipelines"' in workflow
+    assert '"QuantStrategyLab/QuantResearch"' in workflow
     assert "repository: QuantStrategyLab/QuantPlatformKit" in workflow
     assert "ref: c7646a7168b3dafa763ef7751a182d23e8de7790" in workflow
     assert "python -m pip install --no-deps -e external/QuantPlatformKit" in workflow
@@ -34,8 +34,8 @@ def test_drift_workflow_wires_real_snapshot_history_and_preflight_bundle() -> No
     assert "strategy_domain: us_equity" in workflow
     assert "caller_event_name: ${{ github.event_name }}" in workflow
     assert "caller_pr_head_repository: ${{ github.event.pull_request.head.repo.full_name || '' }}" in workflow
-    assert "snapshot_repository: QuantStrategyLab/UsEquitySnapshotPipelines" in workflow
-    assert "snapshot_checkout_path: external/UsEquitySnapshotPipelines" in workflow
+    assert "snapshot_repository: QuantStrategyLab/QuantResearch" in workflow
+    assert "snapshot_checkout_path: external/QuantResearch" in workflow
     assert "ai_service_url: ${{ vars.AI_SERVICE_URL }}" in workflow
     assert "lifecycle_performance_bucket: ${{ secrets.LIFECYCLE_PERFORMANCE_BUCKET }}" in workflow
     assert "lifecycle_preflight_artifact: lifecycle-preflight-${{ github.run_id }}-${{ github.run_attempt }}" in workflow
@@ -64,7 +64,7 @@ def test_drift_workflow_wires_real_snapshot_history_and_preflight_bundle() -> No
     assert "secrets.QSL_DRIFT_APP_ID" in workflow
     assert "secrets.QSL_DRIFT_APP_PRIVATE_KEY" in workflow
     assert "actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2" in workflow
-    assert "repositories: UsEquitySnapshotPipelines" in workflow
+    assert "repositories: QuantResearch" in workflow
     assert "permission-contents: read" in workflow
     assert "permission-actions: read" in workflow
     assert "DISABLE_LEGACY_PAT_FALLBACK: ${{ github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback }}" in workflow
@@ -78,7 +78,7 @@ def test_drift_workflow_wires_real_snapshot_history_and_preflight_bundle() -> No
     assert "Verify App-only snapshot checkout" in workflow
     assert "Clean up App-only snapshot checkout proof" in workflow
     assert "if: ${{ github.event_name == 'workflow_dispatch' && inputs.disable_legacy_pat_fallback }}" in workflow
-    assert "repository: QuantStrategyLab/UsEquitySnapshotPipelines" in workflow
+    assert "repository: QuantStrategyLab/QuantResearch" in workflow
     assert "ref: ${{ steps.snapshot-input.outputs.snapshot_repository_ref }}" in workflow
     assert "token: ${{ steps.app_token.outputs.token }}" in workflow
     assert "path: external/app-checkout-proof" in workflow

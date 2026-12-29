@@ -5,11 +5,11 @@ import math
 
 import pytest
 
-from us_equity_strategies.portfolio_risk_budget import (
+from quant_strategies.portfolio_risk_budget import (
     PortfolioAssetRiskSpec,
     PortfolioRiskBudgetPolicy,
 )
-from us_equity_strategies.research.virtual_combo_targets import (
+from quant_strategies.research.virtual_combo_targets import (
     CorrelationRiskGroup,
     VirtualComboTargetError,
     build_frozen_strategy_virtual_target,

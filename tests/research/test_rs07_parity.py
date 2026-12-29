@@ -10,12 +10,12 @@ from datetime import date, timedelta
 
 import pytest
 
-from us_equity_strategies.research import fractional_kelly_preregistration as prereg
-from us_equity_strategies.research import fractional_kelly_walk_forward as rs04
-from us_equity_strategies.research import kelly_core_return_generator as gen
-from us_equity_strategies.research import kelly_disclosures as disc
-from us_equity_strategies.research import kelly_private_runner as runner
-from us_equity_strategies.research import portfolio_kelly_preregistration as pk
+from quant_strategies.research import fractional_kelly_preregistration as prereg
+from quant_strategies.research import fractional_kelly_walk_forward as rs04
+from quant_strategies.research import kelly_core_return_generator as gen
+from quant_strategies.research import kelly_disclosures as disc
+from quant_strategies.research import kelly_private_runner as runner
+from quant_strategies.research import portfolio_kelly_preregistration as pk
 
 REQUIRE_QPK_STATS = os.environ.get("UES_REQUIRE_QPK_RESEARCH_STATS") == "1"
 
@@ -92,7 +92,7 @@ def test_tqqq_split_adjusted_signal_differs_only_through_dividends():
 def test_research_simulator_lacks_dynamic_rsi_threshold():
     import pandas as pd
 
-    from us_equity_strategies.backtest.soxl_trend_simulator import build_indicator_history
+    from quant_strategies.backtest.soxl_trend_simulator import build_indicator_history
     days = _days(400)
     soxx = [b.close for b in _walk(days, 1, 0.0004, 0.015)]
     frame = pd.DataFrame({"SOXL": soxx, "SOXX": soxx}, index=pd.to_datetime(days))
@@ -106,7 +106,7 @@ def test_manifest_matches_qpk_live_builder_defaults():
     """Live IBKR passes only trend_ma_window; the manifest must equal the QPK defaults for everything else."""
     from quant_platform_kit.common.runtime_inputs import build_semiconductor_rotation_indicators_from_history as b
 
-    from us_equity_strategies.manifests import soxl_soxx_trend_income_manifest as m
+    from quant_strategies.manifests import soxl_soxx_trend_income_manifest as m
     d = {k: v.default for k, v in inspect.signature(b).parameters.items()}
     c = m.default_config
     assert c["blend_gate_volatility_delever_window"] == d["dynamic_volatility_delever_window"]

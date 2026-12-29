@@ -14,9 +14,9 @@ except ModuleNotFoundError:
     if os.environ.get("UES_REQUIRE_SECURITY_NETTING") == "1":
         raise
     SecurityNettingSpec = None  # production pin has no research netter
-from us_equity_strategies.research.cvar_exposure_constraint import weighted_cvar
-from us_equity_strategies.research.kelly_core_return_generator import CorePath, _replay
-from us_equity_strategies.research.rs04_netting_candidate import (
+from quant_strategies.research.cvar_exposure_constraint import weighted_cvar
+from quant_strategies.research.kelly_core_return_generator import CorePath, _replay
+from quant_strategies.research.rs04_netting_candidate import (
     NEXT_CLOSE_RESEARCH_CANDIDATE, CloseTarget, InitialNettingBook, OuterExposure,
     build_rs04_netting_sessions, run_rs04_netting_candidate,
     validate_r0_r3_source_availability,
@@ -35,7 +35,7 @@ requires_security_netting = pytest.mark.skipif(
 
 
 def _synthetic_forward_state():
-    from us_equity_strategies.research.rs04_netting_candidate import new_synthetic_r0_r3_state
+    from quant_strategies.research.rs04_netting_candidate import new_synthetic_r0_r3_state
     return new_synthetic_r0_r3_state(
         calendar=["2026-01-15", "2026-01-16", "2026-01-20", "2026-01-21", "2026-01-22", "2026-01-23"],
         code_sha256="a" * 64, source_contract_sha256="b" * 64)
@@ -62,14 +62,14 @@ def _synthetic_bytes(value):
 
 
 def _synthetic_step(state, payload):
-    from us_equity_strategies.research.rs04_netting_candidate import step_synthetic_r0_r3
+    from quant_strategies.research.rs04_netting_candidate import step_synthetic_r0_r3
     return step_synthetic_r0_r3(state, _synthetic_bytes(payload), code_sha256="a"*64,
                                source_contract_sha256="b"*64)
 
 
 @requires_security_netting
 def test_synthetic_forward_pending_own_band_hand_math_and_endpoint(monkeypatch):
-    import us_equity_strategies.research.rs04_netting_candidate as module
+    import quant_strategies.research.rs04_netting_candidate as module
     monkeypatch.setattr(module, "run_registered_r0_r3_batch", lambda **kw: pytest.fail("historical batch called"))
     state = _synthetic_forward_state()
     first, _ = _synthetic_step(state, _synthetic_forward_input(state, 1, shock=.9, boxx_return=.4))
@@ -192,7 +192,7 @@ def test_synthetic_forward_fee_cash_failure_does_not_partially_commit_other_book
 
 @requires_security_netting
 def test_synthetic_forward_strict_codec_restore_continues_identically():
-    from us_equity_strategies.research.rs04_netting_candidate import (
+    from quant_strategies.research.rs04_netting_candidate import (
         encode_synthetic_r0_r3_state, decode_synthetic_r0_r3_state)
     state = _synthetic_forward_state()
     for i in (1, 2): state, _ = _synthetic_step(state, _synthetic_forward_input(state, i))
@@ -209,7 +209,7 @@ def test_synthetic_forward_strict_codec_restore_continues_identically():
 
 @requires_security_netting
 def test_synthetic_forward_memory_commit_unknown_and_serialized_boundary_recovery():
-    from us_equity_strategies.research.rs04_netting_candidate import (
+    from quant_strategies.research.rs04_netting_candidate import (
         SyntheticR0R3MemorySession, encode_synthetic_r0_r3_state)
     state = _synthetic_forward_state(); original = encode_synthetic_r0_r3_state(state)
     session = SyntheticR0R3MemorySession(original, code_sha256="a"*64, source_contract_sha256="b"*64)
@@ -236,7 +236,7 @@ def test_synthetic_forward_memory_commit_unknown_and_serialized_boundary_recover
 
 @requires_security_netting
 def test_synthetic_forward_existing_local_carrier_pair_atomicity_capacity_and_restore(tmp_path, record_property):
-    import us_equity_strategies.research.rs04_netting_candidate as module
+    import quant_strategies.research.rs04_netting_candidate as module
     from quant_platform_kit.common.strategy_risk_state import StrategyRiskStateStore, StrategyRiskStateIdentity
     state = _synthetic_forward_state(); root = tmp_path/"checkpoint_fixture_SYNTHETIC_ONLY"
     module.save_synthetic_r0_r3_checkpoint(state, fixture_root=root)
@@ -272,7 +272,7 @@ def test_synthetic_forward_existing_local_carrier_pair_atomicity_capacity_and_re
 
 @requires_security_netting
 def test_synthetic_forward_existing_carrier_partial_profile_unknown_stops_new_id(tmp_path, monkeypatch):
-    import us_equity_strategies.research.rs04_netting_candidate as module
+    import quant_strategies.research.rs04_netting_candidate as module
     from quant_platform_kit.common.strategy_risk_state import StrategyRiskStateStore
     state = _synthetic_forward_state(); root = tmp_path/"checkpoint_fixture_SYNTHETIC_ONLY"
     original = module.encode_synthetic_r0_r3_state(state)
@@ -297,7 +297,7 @@ def test_synthetic_forward_existing_carrier_partial_profile_unknown_stops_new_id
 
 @requires_security_netting
 def test_synthetic_forward_existing_carrier_after_write_unknown_readback_and_corruption(tmp_path, monkeypatch):
-    import us_equity_strategies.research.rs04_netting_candidate as module
+    import quant_strategies.research.rs04_netting_candidate as module
     state = _synthetic_forward_state(); root = tmp_path/"checkpoint_fixture_SYNTHETIC_ONLY"
     module.save_synthetic_r0_r3_checkpoint(state, fixture_root=root)
     memory = module.SyntheticR0R3MemorySession(module.encode_synthetic_r0_r3_state(state),
@@ -324,7 +324,7 @@ def test_synthetic_forward_existing_carrier_after_write_unknown_readback_and_cor
 
 @requires_security_netting
 def test_synthetic_bundle_file_checkpoint_keeps_complete_four_book_state_above_8k(tmp_path, record_property):
-    import us_equity_strategies.research.rs04_netting_candidate as module
+    import quant_strategies.research.rs04_netting_candidate as module
     state = _synthetic_forward_state(); root = tmp_path/"checkpoint_fixture_SYNTHETIC_ONLY"
     module.save_synthetic_r0_r3_file_checkpoint(state, fixture_root=root)
     for index in (1, 2, 3, 4):
@@ -349,7 +349,7 @@ def test_synthetic_bundle_file_checkpoint_keeps_complete_four_book_state_above_8
 @pytest.mark.parametrize("failure", ["before_link", "after_link", "readback"])
 def test_synthetic_bundle_file_checkpoint_unknown_same_id_restart_single_fee(tmp_path, monkeypatch, failure, record_property):
     import os
-    import us_equity_strategies.research.rs04_netting_candidate as module
+    import quant_strategies.research.rs04_netting_candidate as module
     state = _synthetic_forward_state(); root = tmp_path/"checkpoint_fixture_SYNTHETIC_ONLY"
     module.save_synthetic_r0_r3_file_checkpoint(state, fixture_root=root)
     state, _ = _synthetic_step(state, _synthetic_forward_input(state, 1))
@@ -401,7 +401,7 @@ def test_synthetic_bundle_file_checkpoint_unknown_same_id_restart_single_fee(tmp
 @requires_security_netting
 @pytest.mark.parametrize("corruption", ["bytes", "missing_parent", "conflicting_version"])
 def test_synthetic_bundle_file_checkpoint_corrupt_or_conflicting_chain_parks(tmp_path, corruption):
-    import us_equity_strategies.research.rs04_netting_candidate as module
+    import quant_strategies.research.rs04_netting_candidate as module
     state = _synthetic_forward_state(); root = tmp_path/"checkpoint_fixture_SYNTHETIC_ONLY"
     module.save_synthetic_r0_r3_file_checkpoint(state, fixture_root=root)
     state, _ = _synthetic_step(state, _synthetic_forward_input(state, 1))
@@ -576,7 +576,7 @@ class RS04NettingCandidateTests(unittest.TestCase):
         args = generated_example()
         build_args = {k: v for k, v in args.items() if k != "fee_cash_role"}
         rows = build_rs04_netting_sessions(**build_args)
-        from us_equity_strategies.research.security_netting_runner import NettingSession
+        from quant_strategies.research.security_netting_runner import NettingSession
         self.assertTrue(all(type(row) is NettingSession for row in rows))
         baseline = run_rs04_netting_candidate(**args)
         args["core_path"] = replace(args["core_path"], turnover=(999., 999., 999.),
@@ -661,7 +661,7 @@ class B4TwoCoreConsumerTests(unittest.TestCase):
     def setUpClass(cls):
         from datetime import timedelta
         import random
-        from us_equity_strategies.research.kelly_core_return_generator import (
+        from quant_strategies.research.kelly_core_return_generator import (
             RawBar, generate_soxl_core_path, generate_tqqq_core_path,
         )
         days, day = [], date(2001, 1, 2)
@@ -693,7 +693,7 @@ class B4TwoCoreConsumerTests(unittest.TestCase):
 
     def args(self):
         from datetime import datetime, time, timezone, timedelta
-        from us_equity_strategies.research.bayesian_kelly import B4Spec
+        from quant_strategies.research.bayesian_kelly import B4Spec
         calendar = self.days[403:410]
         closes = {d: datetime.combine(d, time(21), timezone.utc) for d in self.days}
         books, terminal, specs = {}, {}, {}
@@ -719,7 +719,7 @@ class B4TwoCoreConsumerTests(unittest.TestCase):
             execution_convention=NEXT_CLOSE_RESEARCH_CANDIDATE)
 
     def run_candidate(self, args):
-        from us_equity_strategies.research import rs04_netting_candidate as candidate
+        from quant_strategies.research import rs04_netting_candidate as candidate
         self.assertTrue(hasattr(candidate, "run_rs04_bayesian_candidate"), "B4_CONSUMER_NOT_IMPLEMENTED")
         return candidate.run_rs04_bayesian_candidate(**args)
 
@@ -877,10 +877,10 @@ if __name__ == "__main__":
 
 def b5_rs04_policy(args, mode='FULL'):
     """Independent fixture composition, not the implementation's compose helper."""
-    from us_equity_strategies.research.security_netting_runner import (
+    from quant_strategies.research.security_netting_runner import (
         DecisionSnapshot, RS04DecisionInput, RS04ResearchPolicy,
     )
-    from us_equity_strategies.research.partial_rebalance import HardPolicyContext, SecurityPolicy
+    from quant_strategies.research.partial_rebalance import HardPolicyContext, SecurityPolicy
     universe = tuple(sorted(args['synthetic_fee_spec'].bps_per_side))
     risk = tuple(s for s in universe if s != 'BOXX')
     context = HardPolicyContext(tuple(SecurityPolicy(s, s in risk, 1., s, 1.) for s in universe),
@@ -904,7 +904,7 @@ def b5_rs04_policy(args, mode='FULL'):
 @unittest.skipIf(SecurityNettingSpec is None, "requires the explicit QPK research overlay")
 class B5FlatConsumerTests(unittest.TestCase):
     def run_b5(self, args, mode='FULL'):
-        from us_equity_strategies.research.rs04_netting_candidate import run_rs04_partial_rebalance_candidate
+        from quant_strategies.research.rs04_netting_candidate import run_rs04_partial_rebalance_candidate
         return run_rs04_partial_rebalance_candidate(**args,
             research_policy=b5_rs04_policy(args, mode), report_periods_per_year=252)
 
@@ -951,7 +951,7 @@ class B5FlatConsumerTests(unittest.TestCase):
 
     def test_original_builder_compose_netter_are_used(self):
         from unittest.mock import patch
-        from us_equity_strategies.research import rs04_netting_candidate as candidate
+        from quant_strategies.research import rs04_netting_candidate as candidate
         from quant_platform_kit.research_stats import security_netting as qpk
         with patch.object(candidate, 'build_rs04_netting_sessions', wraps=candidate.build_rs04_netting_sessions) as build:
             with patch.object(qpk, 'compose_security_targets', wraps=qpk.compose_security_targets) as compose:
@@ -990,7 +990,7 @@ class B5FlatConsumerTests(unittest.TestCase):
             self.assertNotIn('checkpoint', result)
 
     def test_opening_and_frozen_target_cannot_be_replaced_with_defaults(self):
-        from us_equity_strategies.research.rs04_netting_candidate import run_rs04_partial_rebalance_candidate
+        from quant_strategies.research.rs04_netting_candidate import run_rs04_partial_rebalance_candidate
         args = opposing_example()
         policy = b5_rs04_policy(args)
         for bad in (replace(policy, opening=replace(policy.opening, cash=0.)),
@@ -1081,7 +1081,7 @@ class CVaRGeneratedConsumerTests(unittest.TestCase):
 
     def check_generated(self, key, universe):
         from unittest.mock import patch
-        from us_equity_strategies.research import rs04_netting_candidate as candidate
+        from quant_strategies.research import rs04_netting_candidate as candidate
         from quant_platform_kit.research_stats import security_netting as qpk
         args, policy = self.generated_args(key)
         self.assertEqual(set(args['core_path'].asset_returns), universe)
@@ -1110,7 +1110,7 @@ class CVaRGeneratedConsumerTests(unittest.TestCase):
         self.assertFalse(result['live_ready'])
 
     def test_entry_requires_explicit_request_and_missing_budget_is_unavailable(self):
-        from us_equity_strategies.research.rs04_netting_candidate import run_rs04_cvar_candidate
+        from quant_strategies.research.rs04_netting_candidate import run_rs04_cvar_candidate
         args, policy = self.generated_args('TQQQ')
         with self.assertRaisesRegex(ValueError, 'RS04_CVAR_EXPLICIT_SCOPED_REQUEST_REQUIRED'):
             run_rs04_cvar_candidate(**args, research_policy=replace(policy, cvar_descriptor=None), report_periods_per_year=252)
@@ -1149,8 +1149,8 @@ def r0_r3_fixture(tmp_path, *, session_count=600):
     from datetime import timedelta
     from dataclasses import asdict
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research.partial_rebalance import SecurityPolicy, RetrospectivePolicyContext
-    from us_equity_strategies.research.rs04_netting_candidate import _r0_r3_sha
+    from quant_strategies.research.partial_rebalance import SecurityPolicy, RetrospectivePolicyContext
+    from quant_strategies.research.rs04_netting_candidate import _r0_r3_sha
 
     days = []
     d = date(2023, 1, 2)
@@ -1195,7 +1195,7 @@ def r0_r3_fixture(tmp_path, *, session_count=600):
                 'research/portfolio_kelly_walk_forward.py', 'research/bayesian_kelly.py',
                 'research/tqqq_trial_journal.py', 'manifests/__init__.py',
                 'strategies/tqqq_growth_income.py', 'strategies/soxl_soxx_trend_income.py'):
-        implementation[rel] = hashlib.sha256((root/'src/us_equity_strategies'/rel).read_bytes()).hexdigest()
+        implementation[rel] = hashlib.sha256((root/'src/quant_strategies'/rel).read_bytes()).hexdigest()
     policies, configs, last = {}, {}, {}
     for key, sleeve in (('TQQQ', 'QQQM'), ('SOXL', 'SOXX')):
         context = RetrospectivePolicyContext(
@@ -1252,7 +1252,7 @@ def r0_r3_positive_fixture(tmp_path, *, session_count=600):
     """Explicit alternate artificial body, with original .99 caps and5bps."""
     import hashlib
     import json
-    from us_equity_strategies.research.rs04_netting_candidate import _r0_r3_sha
+    from quant_strategies.research.rs04_netting_candidate import _r0_r3_sha
     args, original, days = r0_r3_fixture(tmp_path, session_count=session_count)
     body = r0_r3_positive_risk_prices(original)
     identity = hashlib.sha256(b'artificial-positive-risk-path-engineering-v1').hexdigest()
@@ -1274,7 +1274,7 @@ class R0R3CallerEngineeringTests(unittest.TestCase):
         return r0_r3_positive_fixture(Path(tempfile.mkdtemp(prefix='r0-r3-positive-')))
 
     def test_complete_batch_native_fees_training_registration_and_resume(self):
-        from us_equity_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch, R0_R3_ROWS
+        from quant_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch, R0_R3_ROWS
         from quant_platform_kit.strategy_lifecycle.contracts import ResearchTrialStatus
         args, body, days = self.fixture()
         original_args, original_body, _ = r0_r3_fixture(args['store'].local_root.parent/'comparison')
@@ -1343,7 +1343,7 @@ class R0R3CallerEngineeringTests(unittest.TestCase):
     def test_metadata_source_raw_actions_pagination_and_exact_real_identity(self):
         import copy
         import json
-        from us_equity_strategies.research.rs04_netting_candidate import admit_r0_r3_source_metadata
+        from quant_strategies.research.rs04_netting_candidate import admit_r0_r3_source_metadata
         args, _, _ = self.fixture()
         projection = args['projection']
         admitted = admit_r0_r3_source_metadata(projection, identity_packet_sha256=args['identity_packet_sha256'],
@@ -1366,7 +1366,7 @@ class R0R3CallerEngineeringTests(unittest.TestCase):
         self.assertEqual(sum(g['count'] for g in safe['groups'] if g['kind']=='bars'), 6852)
 
     def test_missing_policy_and_real_source_binding_are_registered_before_body(self):
-        from us_equity_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch
+        from quant_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch
         args, _, _ = self.fixture()
         for label, changes, reason in [
             ('policy', {'policies': None}, 'UNAVAILABLE_ORIGINAL_POLICY'),
@@ -1401,7 +1401,7 @@ class R0R3CallerEngineeringTests(unittest.TestCase):
         import json
         from dataclasses import asdict
         from datetime import timedelta
-        from us_equity_strategies.research.rs04_netting_candidate import (
+        from quant_strategies.research.rs04_netting_candidate import (
             _r0_r3_sha, run_registered_r0_r3_batch)
         args, _, _ = self.fixture()
         real = r0_r3_real_metadata_fixture()
@@ -1495,7 +1495,7 @@ class R0R3CallerEngineeringTests(unittest.TestCase):
     def test_failed_rejected_aborted_and_unknown_started_never_recompute(self):
         from unittest.mock import patch
         from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-        from us_equity_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch
+        from quant_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch
         args, _, _ = self.fixture()
         for error, status in [(RuntimeError('fixture_failure'), 'failed'),
                               (ValueError('fixture_refusal'), 'rejected'), (KeyboardInterrupt(), 'aborted')]:
@@ -1522,7 +1522,7 @@ class R0R3CallerEngineeringTests(unittest.TestCase):
 
     def test_input_schema_action_counts_and_digest_not_silently_repaired(self):
         import copy
-        from us_equity_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch, _r0_r3_sha
+        from quant_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch, _r0_r3_sha
         args, body, days = self.fixture()
         with self.assertRaisesRegex(ValueError, 'UNAVAILABLE_TRAINING_PREFIX_OR_EVALUATION'):
             run_registered_r0_r3_batch(**(args | {'trial_id':'insufficient-prefix','requested_start':days[-20]}))
@@ -1538,15 +1538,15 @@ class R0R3CallerEngineeringTests(unittest.TestCase):
 
     def test_original_generators_future_tail_and_training_sigma_are_causal(self):
         import copy
-        from us_equity_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch, _r0_r3_sha
-        from us_equity_strategies.research.portfolio_kelly_walk_forward import ledoit_wolf
-        from us_equity_strategies.research.kelly_core_return_generator import generate_soxl_core_path, generate_tqqq_core_path
+        from quant_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch, _r0_r3_sha
+        from quant_strategies.research.portfolio_kelly_walk_forward import ledoit_wolf
+        from quant_strategies.research.kelly_core_return_generator import generate_soxl_core_path, generate_tqqq_core_path
         from unittest.mock import patch
         args, body, _ = self.fixture()
         # Wrap original numerical implementations; native running/fees are never mocked.
-        with patch('us_equity_strategies.research.portfolio_kelly_walk_forward.ledoit_wolf', wraps=ledoit_wolf) as fit, \
-             patch('us_equity_strategies.research.kelly_core_return_generator.generate_soxl_core_path', wraps=generate_soxl_core_path) as soxl, \
-             patch('us_equity_strategies.research.kelly_core_return_generator.generate_tqqq_core_path', wraps=generate_tqqq_core_path) as tqqq:
+        with patch('quant_strategies.research.portfolio_kelly_walk_forward.ledoit_wolf', wraps=ledoit_wolf) as fit, \
+             patch('quant_strategies.research.kelly_core_return_generator.generate_soxl_core_path', wraps=generate_soxl_core_path) as soxl, \
+             patch('quant_strategies.research.kelly_core_return_generator.generate_tqqq_core_path', wraps=generate_tqqq_core_path) as tqqq:
             a = run_registered_r0_r3_batch(**args)['engineering']
             self.assertEqual(fit.call_count, 1)
             self.assertEqual([len(c) for c in fit.call_args.args[0]], [63,63])
@@ -1576,8 +1576,8 @@ class R0R3ZeroFractionRegressionTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
         from unittest.mock import patch
-        from us_equity_strategies.research import rs04_netting_candidate as caller
-        from us_equity_strategies.research import bayesian_kelly as b4
+        from quant_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import bayesian_kelly as b4
         captured = {'models': [], 'policies': []}
         native, size = caller.run_offline_security_netting, b4.b4_fractional_target
         def record_size(moments, **kwargs):
@@ -1604,7 +1604,7 @@ class R0R3ZeroFractionRegressionTests(unittest.TestCase):
 
     def test_explicit_original_zero_f_retains_native_boxx_and_cap_refusal(self):
         import copy
-        from us_equity_strategies.research.rs04_netting_candidate import _r0_r3_sha
+        from quant_strategies.research.rs04_netting_candidate import _r0_r3_sha
         from quant_platform_kit.research_stats.security_netting import compose_security_targets
         args, _, _ = self.original_fixture()
         configs = copy.deepcopy(args['original_policy_configs'])
@@ -1653,7 +1653,7 @@ class RootACoreOnlyBatchTests(unittest.TestCase):
 
     def test_no_b4_cap_runs_six_cells_and_preregisters_two_unavailable(self):
         from unittest.mock import patch
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         args, body, days = self.fixture()
         loaded = []
         def load():
@@ -1664,9 +1664,9 @@ class RootACoreOnlyBatchTests(unittest.TestCase):
             self.assertEqual(len(row.actual_params['unavailable_cells']), 2)
             loaded.append(True)
             return body
-        with patch('us_equity_strategies.research.portfolio_kelly_walk_forward.ledoit_wolf', side_effect=AssertionError('R1 must not fit')), \
-             patch('us_equity_strategies.research.bayesian_kelly.initialise_b4', side_effect=AssertionError('R1 must not initialise')), \
-             patch('us_equity_strategies.research.bayesian_kelly.b4_fractional_target', side_effect=AssertionError('R1 must not emit')):
+        with patch('quant_strategies.research.portfolio_kelly_walk_forward.ledoit_wolf', side_effect=AssertionError('R1 must not fit')), \
+             patch('quant_strategies.research.bayesian_kelly.initialise_b4', side_effect=AssertionError('R1 must not initialise')), \
+             patch('quant_strategies.research.bayesian_kelly.b4_fractional_target', side_effect=AssertionError('R1 must not emit')):
             result = caller.run_registered_r0_r3_batch(**(args | {'load_input_body':load}))
         self.assertEqual(result['status'], 'PARTIAL_COMPLETED_R1_UNAVAILABLE')
         self.assertFalse(result['whole_comparison_complete'])
@@ -1692,8 +1692,8 @@ class RootACoreOnlyBatchTests(unittest.TestCase):
 
     def test_core_targets_native_fees_and_partial_book_semantics(self):
         from unittest.mock import patch
-        from us_equity_strategies.research import rs04_netting_candidate as caller
-        from us_equity_strategies.research import kelly_core_return_generator as gen
+        from quant_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import kelly_core_return_generator as gen
         args, _, days = self.fixture()
         paths = {}
         def wrap(key, fn):
@@ -1742,7 +1742,7 @@ class RootACoreOnlyBatchTests(unittest.TestCase):
 
     def test_enabled_unknown_or_wrong_source_config_refuses_before_body(self):
         import copy
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         args, _, _ = self.fixture()
         wrong = copy.deepcopy(ROOT_A_CORE_ONLY_BINDING)
         wrong['config_sha256'] = '0'*64
@@ -1768,7 +1768,7 @@ class RootACoreOnlyBatchTests(unittest.TestCase):
         import hashlib
         import tempfile
         from pathlib import Path
-        from us_equity_strategies.research.rs04_netting_candidate import r0_r3_parser_identity
+        from quant_strategies.research.rs04_netting_candidate import r0_r3_parser_identity
         root = Path(tempfile.mkdtemp(prefix='artificial-source13-'))
         inputs, hashes = [], {}
         for symbol in ('TQQQ','QQQ','QQQM','SOXL','SOXX','BOXX'):
@@ -1790,7 +1790,7 @@ class RootACoreOnlyBatchTests(unittest.TestCase):
             'manifest_sha256':hashes['manifest.json'],'object_sha256':hashes,'parser_sha256':r0_r3_parser_identity()}
 
     def test_source_objects_register_before_parser_without_preknown_body_hash(self):
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         args, body, _ = self.fixture()
         raw_root, registration = self.archive_registration(args, body)
         called = []
@@ -1824,7 +1824,7 @@ class RootACoreOnlyBatchTests(unittest.TestCase):
 
     def test_wrong_source_or_parser_version_and_receipt_fail_closed(self):
         import copy
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         args, body, _ = self.fixture()
         _, registration = self.archive_registration(args, body)
         for field in ('parser_sha256','source_packet_sha256','manifest_sha256'):
@@ -1842,7 +1842,7 @@ class RootACoreOnlyBatchTests(unittest.TestCase):
 
 
     def test_actual_object_hash_failure_is_rejected_and_never_reparsed(self):
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         args, body, _ = self.fixture()
         raw_root, registration = self.archive_registration(args, body)
         page = raw_root/'bars/TQQQ/page-001.json'
@@ -1864,7 +1864,7 @@ class RootACoreOnlyBatchTests(unittest.TestCase):
         self.assertEqual(parsed, [True])
 
 
-ROOT_A_CORE_ONLY_BINDING = {'mapping_sha256': '8bb756d55f24166f0e7ddd583eb389049f79a03176fa0eb8e82944570a59c9d5', 'source_sha256': {'manifests/__init__.py': '8c22b5c7b2d1df95cdad7f3d90573523462fc8d38f69b8ddb8f9f49969f7db30', 'research/kelly_core_return_generator.py': '37ad7ebe19d4ad9d6ff8c77294a084e7cd703a34105fa8ce011f0bddf9b35671', 'strategies/tqqq_growth_income.py': '90e8ded53a2e4389f6060d88cfd232046d90e6775dda47379e8d06415b2cbf42', 'strategies/tqqq_dual_drive_core.py': '1868f4298c1228b458b9b4b6904ff6bf3cf1dcacd46fcf4e469a6f968ee6f211', 'strategies/soxl_soxx_trend_income.py': '9675f56e9ea0d4be36751b52ec22951ddc29e2546e305a1e5b1aab5c6d60baf4', 'income_layer.py': '33fb7b447fcf31b97fce49e498ee57459632c474033267f04fe8e24cb18208b4', 'volatility_delever_retention.py': '148743f0bea5285ec98aca19072c528cb4435c5b52cbc5271b4347ce4fa30aef', 'research/fractional_kelly_walk_forward.py': '7e5892d59fd9c1243a5433b4c87b616d0805ed14130d24d65850bbfc8734ec74'}, 'config_sha256': '651f8f342e42a5c94f0dcebb2a4381ced9fb127acf86c1be7dbabb8ea72bc8b1'}
+ROOT_A_CORE_ONLY_BINDING = {'mapping_sha256': '8bb756d55f24166f0e7ddd583eb389049f79a03176fa0eb8e82944570a59c9d5', 'source_sha256': {'manifests/__init__.py': 'b57823cff470d94ba2eac320134160f52a489a2c02626d2eb8ff5b1f0b43884a', 'research/kelly_core_return_generator.py': '2368124bd40e1209a36e4939638fcadda72c3875ab7c473ac49f9490ce90710a', 'strategies/tqqq_growth_income.py': '310af251cb96be8d5a397ea92a1416fb22e2e5ed307e22878231f1823af558a9', 'strategies/tqqq_dual_drive_core.py': '1868f4298c1228b458b9b4b6904ff6bf3cf1dcacd46fcf4e469a6f968ee6f211', 'strategies/soxl_soxx_trend_income.py': 'fd9249ecc8a7ba41cc6bf576fb412f4c2b9fcc2acc14ff307d5fa4a26425ad9d', 'income_layer.py': '33fb7b447fcf31b97fce49e498ee57459632c474033267f04fe8e24cb18208b4', 'volatility_delever_retention.py': '148743f0bea5285ec98aca19072c528cb4435c5b52cbc5271b4347ce4fa30aef', 'research/fractional_kelly_walk_forward.py': '55bc9b93fd06c415526f07b0cf5214d9dcb0318bf491ea0a9b017389319a2768'}, 'config_sha256': '651f8f342e42a5c94f0dcebb2a4381ced9fb127acf86c1be7dbabb8ea72bc8b1'}
 
 
 class R0R3SameDayDividendAdmissionTests(unittest.TestCase):
@@ -1887,15 +1887,15 @@ class R0R3SameDayDividendAdmissionTests(unittest.TestCase):
 
     def generate(self, body, source):
         from unittest.mock import patch
-        from us_equity_strategies.research.rs04_netting_candidate import _r0_r3_generate
-        module = 'us_equity_strategies.research.kelly_core_return_generator.'
+        from quant_strategies.research.rs04_netting_candidate import _r0_r3_generate
+        module = 'quant_strategies.research.kelly_core_return_generator.'
         with patch(module + 'generate_tqqq_core_path', return_value='artificial-tqqq') as tqqq, \
                 patch(module + 'generate_soxl_core_path', return_value='artificial-soxl') as soxl:
             result = _r0_r3_generate(body, source, trade_start=date(2020, 1, 2))
         return result, tqqq, soxl
 
     def test_same_day_dividends_reach_original_sum_without_normalizing(self):
-        from us_equity_strategies.research.kelly_core_return_generator import RawBar, total_return_series
+        from quant_strategies.research.kelly_core_return_generator import RawBar, total_return_series
         body, source = self.fixture(dividends=(('2020-01-03', 1.), ('2020-01-03', 2.)))
         result, tqqq, soxl = self.generate(body, source)
         self.assertEqual(result[0], {'TQQQ': 'artificial-tqqq', 'SOXL': 'artificial-soxl'})
@@ -1922,7 +1922,7 @@ class R0R3SameDayDividendAdmissionTests(unittest.TestCase):
 
     def test_existing_negative_cases_still_reject_before_generators(self):
         from unittest.mock import patch
-        from us_equity_strategies.research.rs04_netting_candidate import _r0_r3_generate
+        from quant_strategies.research.rs04_netting_candidate import _r0_r3_generate
         cases = (
             ('duplicate_split', {'splits': (('2020-01-03', 2.), ('2020-01-03', 3.))}, 'UNAVAILABLE_RAW_ACTION_ORDER_OR_VALUE'),
             ('descending_dividend', {'dividends': (('2020-01-06', 1.), ('2020-01-03', 2.))}, 'UNAVAILABLE_RAW_ACTION_ORDER_OR_VALUE'),
@@ -1935,7 +1935,7 @@ class R0R3SameDayDividendAdmissionTests(unittest.TestCase):
             ('boolean_dividend', {'dividends': (('2020-01-03', True),)}, 'INVALID_RAW_ACTION'),
             ('outside_calendar', {'dividends': (('2020-01-04', 1.),)}, 'UNAVAILABLE_RAW_ACTION_ORDER_OR_VALUE'),
         )
-        module = 'us_equity_strategies.research.kelly_core_return_generator.'
+        module = 'quant_strategies.research.kelly_core_return_generator.'
         for label, actions, code in cases:
             with self.subTest(case=label), patch(module + 'generate_tqqq_core_path') as tqqq, \
                     patch(module + 'generate_soxl_core_path') as soxl:
@@ -1972,7 +1972,7 @@ class QQQPairSensitivityTests(unittest.TestCase):
             if group['symbol'] == 'QQQ' and group['kind'] == 'actions':
                 group['count'] = 6
         raw_root, registration = base.archive_registration(args, body)
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         options = {key: args[key] for key in ('projection', 'identity_packet_sha256',
             'dataset_class', 'implementation_sha256', 'core_only_source_binding',
             'requested_start', 'requested_end', 'source_revision', 'store')}
@@ -1982,7 +1982,7 @@ class QQQPairSensitivityTests(unittest.TestCase):
         return options, body
 
     def test_projection_has_independent_identity_and_honest_source_counts(self):
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         options, body = self.fixture()
         original = caller._r0_r3_sha(body)
         a, pa = caller._qqq_pair_projection(body, 'A_TWO_RECORDS')
@@ -1999,7 +1999,7 @@ class QQQPairSensitivityTests(unittest.TestCase):
 
     def test_two_started_before_single_parse_no_difference_skips_ledgers(self):
         from unittest.mock import patch
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         options, _ = self.fixture()
         root_callback = options['load_source_root']
         gates = []
@@ -2027,9 +2027,9 @@ class QQQPairSensitivityTests(unittest.TestCase):
 
     def test_evaluation_difference_runs_only_affected_profile_original_ledgers(self):
         from unittest.mock import patch
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         options, _ = self.fixture(effect=True)
-        with patch('us_equity_strategies.research.bayesian_kelly.initialise_b4', side_effect=AssertionError('no B4')), \
+        with patch('quant_strategies.research.bayesian_kelly.initialise_b4', side_effect=AssertionError('no B4')), \
                 patch.object(caller, 'parse_registered_r0_r3_archive', wraps=caller.parse_registered_r0_r3_archive) as parser:
             result = caller.run_registered_qqq_pair_sensitivity(**options)
         self.assertEqual(parser.call_count, 1)
@@ -2047,7 +2047,7 @@ class QQQPairSensitivityTests(unittest.TestCase):
                 self.assertTrue(all(v == 5. for v in packet['spec']['bps_per_side'].values()))
 
     def test_unknown_transform_refuses_before_registration_and_source_read(self):
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         options, _ = self.fixture()
         with self.assertRaisesRegex(ValueError, 'SENSITIVITY_TRANSFORM_IDENTITY'):
             caller.run_registered_qqq_pair_sensitivity(**(options | {'transform_sha256': '0' * 64,
@@ -2059,7 +2059,7 @@ class QQQPairSensitivityTests(unittest.TestCase):
     def test_exact_evaluation_gate_uses_reversal_not_unused_history_or_visibility(self):
         from copy import deepcopy
         from types import SimpleNamespace
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         days = tuple(date(2001, 1, i) for i in range(1, 10))
         path = SimpleNamespace(weights=tuple({'X': .5} for _ in days),
             asset_returns={'X': tuple(0. for _ in days)}, first_signal=days[1])
@@ -2079,7 +2079,7 @@ class QQQPairSensitivityTests(unittest.TestCase):
     def test_registration_swap_after_started_rejects_before_generation_or_ledger(self):
         from copy import deepcopy
         from unittest.mock import patch
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         options, body = self.fixture()
         registered = deepcopy(options['input_source_registration'])
         changed = deepcopy(body)
@@ -2116,7 +2116,7 @@ class QQQPairSensitivityTests(unittest.TestCase):
 
     def test_nested_caller_registration_mutation_does_not_poison_frozen_source(self):
         from copy import deepcopy
-        from us_equity_strategies.research import rs04_netting_candidate as caller
+        from quant_strategies.research import rs04_netting_candidate as caller
         options, body = self.fixture()
         registered = deepcopy(options['input_source_registration'])
         source_root = options['load_source_root']
@@ -2211,7 +2211,7 @@ def test_source_availability_rejects_other_time_basis(basis):
 
 
 def test_TV1_late_declared_first_seen_real_admission_gap(tmp_path):
-    from us_equity_strategies.research.rs04_netting_candidate import admit_r0_r3_source_metadata
+    from quant_strategies.research.rs04_netting_candidate import admit_r0_r3_source_metadata
     args, body, days = r0_r3_fixture(tmp_path)
     # Declared synthetic example only: no authenticated producer/arrival claim.
     declared = {'observed_at': '2030-01-02T21:00:00+00:00',
@@ -2236,7 +2236,7 @@ def test_TV1_late_declared_first_seen_real_admission_gap(tmp_path):
     'requires the explicit QPK research overlay')
 def test_TV2_registered_version_hash_immutability(tmp_path):
     import copy
-    from us_equity_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch, _r0_r3_sha
+    from quant_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch, _r0_r3_sha
     args, body, days = RootACoreOnlyBatchTests().fixture()
     args['source_revision'] = 'r1'
     args['projection'] = args['projection'] | {'first_seen': '2030-01-02T21:02:00+00:00'}
@@ -2263,7 +2263,7 @@ def test_TV2_registered_version_hash_immutability(tmp_path):
     SecurityNettingSpec is None and os.environ.get('UES_REQUIRE_SECURITY_NETTING') != '1',
     'requires the explicit QPK research overlay')
 def test_TV3_duplicate_journal_resume_unknown_first_seen(tmp_path):
-    from us_equity_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch
+    from quant_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch
     args, body, days = RootACoreOnlyBatchTests().fixture()
     args['source_revision'] = 'r1'
     args['projection'] = args['projection'] | {'observed_at': '2020-01-02T21:00:00+00:00',
@@ -2284,7 +2284,7 @@ def test_TV3_duplicate_journal_resume_unknown_first_seen(tmp_path):
 
 
 def test_TV1_declared_time_validation_and_legacy_identity(tmp_path):
-    from us_equity_strategies.research.rs04_netting_candidate import admit_r0_r3_source_metadata
+    from quant_strategies.research.rs04_netting_candidate import admit_r0_r3_source_metadata
     args, body, days = r0_r3_fixture(tmp_path)
     def admit(projection):
         return admit_r0_r3_source_metadata(projection,
@@ -2314,7 +2314,7 @@ def test_TV1_declared_time_validation_and_legacy_identity(tmp_path):
     SecurityNettingSpec is None and os.environ.get('UES_REQUIRE_SECURITY_NETTING') != '1',
     'requires the explicit QPK research overlay')
 def test_TV1_registered_declared_time_binding_and_resume(tmp_path):
-    from us_equity_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch
+    from quant_strategies.research.rs04_netting_candidate import run_registered_r0_r3_batch
     args, body, days = RootACoreOnlyBatchTests().fixture()
     declared = {'observed_at': '2030-01-02T21:00:00+00:00',
         'declared_available_at': '2030-01-02T21:01:00+00:00',
@@ -2345,12 +2345,12 @@ def test_TV1_registered_declared_time_binding_and_resume(tmp_path):
 @pytest.mark.parametrize("mutation", ["candidate_pending_swap", "malformed_cached_pending"])
 def test_syn001_reviewer_pending_counterexamples(tmp_path, mutation):
     # Original reviewer body; this execution is AUTHOR reproduction, not prior independent PASS.
-    from us_equity_strategies.research import rs04_netting_candidate as m
+    from quant_strategies.research import rs04_netting_candidate as m
     CODE = 'd580c05d89d318763a67c9fa2c36843ca65e13569f9c2a5cbae292309461bf32'
     SOURCE = 'cafcb07c8c010621aaa27be04a836f7915d38fecbba6296dca69c2eae302f153'
     IDENTITY = dict(code_sha256=CODE, source_contract_sha256=SOURCE)
     def initial():
-        from us_equity_strategies.research import rs04_netting_candidate as m
+        from quant_strategies.research import rs04_netting_candidate as m
         return m.new_synthetic_r0_r3_state(calendar=['2031-01-02','2031-01-03','2031-01-06','2031-01-07','2031-01-08','2031-01-09','2031-01-10'],**IDENTITY)
     def payload(state,index,shock=0.,boxx=0.):
         day=state['calendar'][index]
@@ -2360,7 +2360,7 @@ def test_syn001_reviewer_pending_counterexamples(tmp_path, mutation):
             profiles={p:dict(full_target={p:.5,s:.2,'BOXX':.1},security_returns={p:shock,s:0.,'BOXX':boxx}) for p,s in [('TQQQ','QQQM'),('SOXL','SOXX')]})
     def wire(value):return json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
     def step(state,index,**kw):
-        from us_equity_strategies.research import rs04_netting_candidate as m
+        from quant_strategies.research import rs04_netting_candidate as m
         return m.step_synthetic_r0_r3(state,wire(payload(state,index,**kw)),**IDENTITY)
     def save(tmp_path,name,value):(tmp_path/name).write_text(json.dumps(value,indent=2)+'\n')
     one,_=step(initial(),1);two,_=step(one,2)
@@ -2398,7 +2398,7 @@ def test_syn001_reviewer_pending_counterexamples(tmp_path, mutation):
     "wrong_fill_session", "wrong_decision_session", "wrong_universe", "legacy_wire_version",
 ])
 def test_syn001_pending_chain_rejected_at_encoder_decoder_and_cached_replay(mutation):
-    import us_equity_strategies.research.rs04_netting_candidate as module
+    import quant_strategies.research.rs04_netting_candidate as module
     state = _synthetic_forward_state()
     for index in (1, 2, 3):
         state, _ = _synthetic_step(state, _synthetic_forward_input(state, index))
@@ -2459,7 +2459,7 @@ def test_syn001_normal_owned_pending_and_cached_receipt_remain_independent(recor
     from pathlib import Path
     bindings = []
     for name, module in sorted(sys.modules.items()):
-        if not name.startswith(("us_equity_strategies", "quant_platform_kit")):
+        if not name.startswith(("quant_strategies", "quant_platform_kit")):
             continue
         file = getattr(module, "__file__", None)
         if file:
@@ -2485,7 +2485,7 @@ R1_MECHANISM_POLICY = {
 def r1_mechanism_fixture(tmp_path, *, evaluation_sessions=37):
     """Tagged artificial prefix/evaluation, never a historical packet or body."""
     import hashlib
-    from us_equity_strategies.research.rs04_netting_candidate import _r0_r3_sha
+    from quant_strategies.research.rs04_netting_candidate import _r0_r3_sha
     args, body, days = r0_r3_positive_fixture(tmp_path, session_count=563+evaluation_sessions)
     identity = hashlib.sha256(('ARTIFICIAL_FIXTURE_R1_MECHANISM:' + _r0_r3_sha(body)).encode()).hexdigest()
     args.update(identity_packet_sha256=identity,
@@ -2500,10 +2500,10 @@ def r1_mechanism_fixture(tmp_path, *, evaluation_sessions=37):
 
 
 def _assert_r1_mechanism_native_chronology(tmp_path, monkeypatch, record_property, *, evaluation_sessions):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
-    from us_equity_strategies.research import bayesian_kelly as b4
-    from us_equity_strategies.research import portfolio_kelly_walk_forward as fit
-    from us_equity_strategies.research import kelly_core_return_generator as gen
+    from quant_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import bayesian_kelly as b4
+    from quant_strategies.research import portfolio_kelly_walk_forward as fit
+    from quant_strategies.research import kelly_core_return_generator as gen
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
     args, body, days = r1_mechanism_fixture(tmp_path, evaluation_sessions=evaluation_sessions)
     calls, observations, ledgers, paths, sigmas = {}, [], [], {}, []
@@ -2614,7 +2614,7 @@ def _assert_r1_mechanism_native_chronology(tmp_path, monkeypatch, record_propert
 @pytest.mark.parametrize('mutation', ['candidate', 'cap', 'boolean_cap', 'source', 'scope', 'legacy_cap',
     'legacy_config', 'source_config', 'outer', 'missing_core'])
 def test_r1_mechanism_rejects_registered_drift_before_body(tmp_path, mutation):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args, _, _ = r1_mechanism_fixture(tmp_path)
     policy = args['r1_mechanism_policy']
     if mutation == 'candidate': policy['candidate_record_sha256'] = '0'*64
@@ -2637,7 +2637,7 @@ def test_r1_mechanism_rejects_registered_drift_before_body(tmp_path, mutation):
 
 @requires_security_netting
 def test_r1_mechanism_archive_identity_order_input_drift_and_resume(tmp_path, monkeypatch):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args, body, _ = r1_mechanism_fixture(tmp_path)
     fixture = RootACoreOnlyBatchTests()
     root, registration = fixture.archive_registration(args, body)
@@ -2673,7 +2673,7 @@ def test_r1_mechanism_archive_identity_order_input_drift_and_resume(tmp_path, mo
 @requires_security_netting
 @pytest.mark.parametrize('stage', ['start', 'terminal', 'body'])
 def test_r1_mechanism_unknown_write_or_failure_resume_zero_replay(tmp_path, monkeypatch, stage):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
     args, _, _ = r1_mechanism_fixture(tmp_path)
     native = PerformanceStore.save_research_trial
@@ -2701,7 +2701,7 @@ def test_r1_mechanism_unknown_write_or_failure_resume_zero_replay(tmp_path, monk
     [], ['not-a-policy'], 'not-a-policy', 7, False],
     ids=['empty', 'missing_predecessor', 'missing_cap', 'empty_list', 'list', 'string', 'integer', 'boolean'])
 def test_r1_mechanism_malformed_policy_recorded_rejection_resumes_stably(tmp_path, monkeypatch, malformed):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args, _, _ = r1_mechanism_fixture(tmp_path)
     args['r1_mechanism_policy'] = copy.deepcopy(malformed)
     calls = {'body': 0, 'parse': 0, 'compute': 0, 'netter': 0}
@@ -2792,7 +2792,7 @@ R1_FEE_RESERVE_POLICY = {'schema': 'qsl.research.r1.prefee_proportional_reserve.
 
 def test_m1_fraction_oracle_and_binding_contract(record_property):
     from fractions import Fraction as F
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     q = F(5, 10000)
     t = (1-q)/(1+q)
     assert t == F(1999, 2001)
@@ -2812,7 +2812,7 @@ def test_m1_fraction_oracle_and_binding_contract(record_property):
 
 
 def _m1_context():
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     return caller._root_a_core_contexts(ROOT_A_CORE_ONLY_BINDING, _m1_implementation(),
         'ARTIFICIAL_FIXTURE:M1_SEVEN_SESSION_ONLY', 'ARTIFICIAL_FIXTURE')['TQQQ']
 
@@ -2827,7 +2827,7 @@ def _m1_compose(f, inner):
 
 def _m1_native(initial, targets, *, nav=1., returns=None, invalid_time=False):
     from datetime import timedelta
-    from us_equity_strategies.research.security_netting_runner import (
+    from quant_strategies.research.security_netting_runner import (
         NettingSession, DecisionSnapshot, RS04DecisionInput, RS04NoPluginCoreResearchPolicy,
         run_offline_security_netting)
     universe = ('BOXX','QQQM','TQQQ')
@@ -2857,8 +2857,8 @@ def _m1_native(initial, targets, *, nav=1., returns=None, invalid_time=False):
 def test_m1_initial_low_f_available_zero_and_old_refusal(record_property):
     from datetime import datetime, timezone, timedelta
     from fractions import Fraction as F
-    from us_equity_strategies.research import bayesian_kelly as b4
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import bayesian_kelly as b4
+    from quant_strategies.research import rs04_netting_candidate as caller
     stamp = datetime(2001,1,2,23,tzinfo=timezone.utc)
     state = b4.initialise_b4(b4.B4Spec(('TQQQ',),stamp),((.04,),),'ARTIFICIAL_FIXTURE:M1_SIGMA')
     prior = b4.b4_fractional_target(b4.b4_predictive_moments(state),c=.25,
@@ -2896,7 +2896,7 @@ def test_m1_initial_low_f_available_zero_and_old_refusal(record_property):
 @pytest.mark.parametrize('nav',[2.**-500,1.,2.**500])
 def test_m1_tight_disjoint_scaled_nav_and_mixed_conservation(nav,record_property):
     from fractions import Fraction as F
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     zero = {'BOXX':0.,'QQQM':0.,'TQQQ':0.}
     initial = zero | {'BOXX':1.}
     d = _m1_compose(1.,{'QQQM':1.})
@@ -2938,7 +2938,7 @@ def test_m1_tight_disjoint_scaled_nav_and_mixed_conservation(nav,record_property
 @requires_security_netting
 def test_m1_domain_near_boundary_rounding_proof_and_genuine_failures(tmp_path,monkeypatch,record_property):
     from fractions import Fraction as F
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     zero = {'BOXX':0.,'QQQM':0.,'TQQQ':0.}
     for bad in [float('nan'),float('inf'),-1.,True,'0']:
         with pytest.raises(ValueError,match='R1_FEE_RESERVE_TARGET_DOMAIN'):
@@ -3033,7 +3033,7 @@ def test_m1_domain_near_boundary_rounding_proof_and_genuine_failures(tmp_path,mo
 
 @requires_security_netting
 def test_m1_cash_rich_zero_and_no_future_fill_input(record_property):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     zero = {'BOXX':0.,'QQQM':0.,'TQQQ':0.}
     rich = {'BOXX':.1,'QQQM':.2,'TQQQ':.3}
     for d in [zero,rich]:
@@ -3057,7 +3057,7 @@ def test_m1_cash_rich_zero_and_no_future_fill_input(record_property):
 def _m1_implementation():
     import hashlib
     from pathlib import Path
-    package = Path(__file__).resolve().parents[2]/'src/us_equity_strategies'
+    package = Path(__file__).resolve().parents[2]/'src/quant_strategies'
     return {'research/'+name+'.py':hashlib.sha256((package/'research'/ (name+'.py')).read_bytes()).hexdigest()
         for name in ('partial_rebalance','rs04_netting_candidate','security_netting_runner')}
 
@@ -3071,7 +3071,7 @@ def _m1_registered_fixture(tmp_path):
     """
     from datetime import timedelta
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     sessions = tuple(date(2001,1,2)+timedelta(days=i) for i in range(9))
     body = {'fixture':'ARTIFICIAL_FIXTURE:M1_NINE_SESSIONS_NOT_REAL_DATA'}
     identity = caller._r0_r3_sha(body)
@@ -3128,7 +3128,7 @@ def _turnover_context(result):
 @requires_security_netting
 def test_turnover_contract_native_persistence_resume_and_economic_default(tmp_path, monkeypatch):
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args, _, prepared = _m1_registered_fixture(tmp_path)
     monkeypatch.setattr(caller, '_r0_r3_prepare_signal_inputs', prepared)
     baseline = caller.run_registered_r0_r3_batch(**args)
@@ -3172,7 +3172,7 @@ def test_turnover_contract_native_persistence_resume_and_economic_default(tmp_pa
     'wrong_input','wrong_version','wrong_currency','wrong_unit','wrong_calendar','wrong_next_session'])
 def test_turnover_contract_rejects_time_and_identity_drift(tmp_path, monkeypatch, mutation):
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args, _, prepared = _m1_registered_fixture(tmp_path)
     monkeypatch.setattr(caller, '_r0_r3_prepare_signal_inputs', prepared)
     base = caller.run_registered_r0_r3_batch(**args)
@@ -3200,7 +3200,7 @@ def test_turnover_contract_rejects_time_and_identity_drift(tmp_path, monkeypatch
     'bad_turnover','wrong_policy_source','wrong_policy_code','wrong_cutoff','wrong_mode',
     'missing_decision','rejected_receipt','unknown_reason'])
 def test_turnover_contract_rejects_native_fact_drift(tmp_path, monkeypatch, mutation):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args, _, prepared = _m1_registered_fixture(tmp_path)
     monkeypatch.setattr(caller, '_r0_r3_prepare_signal_inputs', prepared)
     base = caller.run_registered_r0_r3_batch(**args)
@@ -3240,8 +3240,8 @@ def test_turnover_contract_rejects_native_fact_drift(tmp_path, monkeypatch, muta
 def test_turnover_contract_true_native_hold_zero_is_not_unknown():
     from datetime import datetime, timedelta
     from types import SimpleNamespace
-    from us_equity_strategies.research import rs04_netting_candidate as caller
-    from us_equity_strategies.research.security_netting_runner import (
+    from quant_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research.security_netting_runner import (
         NettingSession, DecisionSnapshot, RS04DecisionInput, RS04NoPluginCoreResearchPolicy,
         run_offline_security_netting)
     # Reuse the file's Friday/Tuesday fixture calendar (MLK closure), not a new
@@ -3292,7 +3292,7 @@ def test_turnover_contract_true_native_hold_zero_is_not_unknown():
 @requires_security_netting
 def test_turnover_contract_unknown_evidence_write_retains_terminal_without_replay(tmp_path, monkeypatch):
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args, _, prepared = _m1_registered_fixture(tmp_path)
     monkeypatch.setattr(caller, '_r0_r3_prepare_signal_inputs', prepared)
     baseline = caller.run_registered_r0_r3_batch(**args)
@@ -3319,7 +3319,7 @@ def test_turnover_contract_unknown_evidence_write_retains_terminal_without_repla
 @requires_security_netting
 def test_turnover_contract_caller_mutation_after_started_is_rejected(tmp_path, monkeypatch):
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args, body, prepared = _m1_registered_fixture(tmp_path)
     monkeypatch.setattr(caller, '_r0_r3_prepare_signal_inputs', prepared)
     baseline = caller.run_registered_r0_r3_batch(**args)
@@ -3339,7 +3339,7 @@ def test_turnover_contract_caller_mutation_after_started_is_rejected(tmp_path, m
     'bool_turnover','prefix_status','reason_mode','coherent_NAV','coherent_signed_flow','availability_type'])
 def test_turnover_saved_body_corruption_unavailable_without_replay(tmp_path, monkeypatch, corruption):
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args, _, prepared = _m1_registered_fixture(tmp_path)
     monkeypatch.setattr(caller, '_r0_r3_prepare_signal_inputs', prepared)
     base = caller.run_registered_r0_r3_batch(**args)
@@ -3405,7 +3405,7 @@ def test_turnover_saved_body_corruption_unavailable_without_replay(tmp_path, mon
 def test_turnover_saved_valid_native_hold_and_unavailable_prefix(tmp_path, monkeypatch):
     from quant_platform_kit.strategy_lifecycle.contracts import ResearchDailyLedger, ResearchLedgerDay, ResearchPositionMark
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     native = caller._r0_r3_turnover_evidence
     captured = {}
     def capture(started, params, output, context):
@@ -3452,9 +3452,9 @@ def test_turnover_saved_valid_native_hold_and_unavailable_prefix(tmp_path, monke
 def test_m1_registered_native_raw_model_identity_resume_and_default_compatibility(tmp_path,monkeypatch,record_property):
     import hashlib
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
-    from us_equity_strategies.research import rs04_netting_candidate as caller
-    from us_equity_strategies.research import portfolio_kelly_walk_forward as fit
-    from us_equity_strategies.research import bayesian_kelly as b4
+    from quant_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import portfolio_kelly_walk_forward as fit
+    from quant_strategies.research import bayesian_kelly as b4
     args,body,prepared = _m1_registered_fixture(tmp_path)
     monkeypatch.setattr(caller,'_r0_r3_prepare_signal_inputs',prepared)
     # Full base-adapter comparison belongs to the sealed external audit. This
@@ -3553,7 +3553,7 @@ def test_m1_registered_native_raw_model_identity_resume_and_default_compatibilit
 @requires_security_netting
 @pytest.mark.parametrize('mutation',['hash','parent','fee','mode','missing_parent','missing_core','restrictions','version','bool_fee'])
 def test_m1_rejects_inside_started_before_body_or_computation(tmp_path,monkeypatch,mutation,record_property):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args,body,_ = _m1_registered_fixture(tmp_path)
     policy = copy.deepcopy(R1_FEE_RESERVE_POLICY)
     if mutation=='hash':policy['financial']='READY'
@@ -3598,7 +3598,7 @@ FIXED_EXPOSURE_ANALYSIS = {
 def _fixed_exposure_fixture(tmp_path):
     """67 artificial sessions:63 alignment only, four native rows, no raw13."""
     from datetime import timedelta
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args, _, _ = _m1_registered_fixture(tmp_path)
     sessions = tuple(date(2001,1,2)+timedelta(days=i) for i in range(67))
     body = {'fixture':'ARTIFICIAL_FIXED_67_SESSIONS_NOT_EXCHANGE_CALENDAR'}
@@ -3628,9 +3628,9 @@ def _fixed_exposure_fixture(tmp_path):
 
 @requires_security_netting
 def test_fixed_exposure_two_native_controls_no_fit_and_common_funding(tmp_path,monkeypatch):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
-    from us_equity_strategies.research import portfolio_kelly_walk_forward as fit
-    from us_equity_strategies.research import bayesian_kelly as b4
+    from quant_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import portfolio_kelly_walk_forward as fit
+    from quant_strategies.research import bayesian_kelly as b4
     args, body, prepare = _fixed_exposure_fixture(tmp_path)
     monkeypatch.setattr(caller,'_r0_r3_prepare_signal_inputs',prepare)
     def no_fit(*a,**k):pytest.fail('fixed exposure must not fit/estimate Kelly or Bayes')
@@ -3683,7 +3683,7 @@ def test_fixed_exposure_two_native_controls_no_fit_and_common_funding(tmp_path,m
 @pytest.mark.parametrize('mutation',['half','third_arm','bool_f','missing_arm','unknown_field',
     'r1','legacy_reserve','legacy_outer','turnover_context','code_drift'])
 def test_fixed_exposure_closed_protocol_rejects_before_body(tmp_path,monkeypatch,mutation):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args,_,prepare=_fixed_exposure_fixture(tmp_path)
     monkeypatch.setattr(caller,'_r0_r3_prepare_signal_inputs',prepare)
     spec=args['fixed_exposure_analysis']
@@ -3708,7 +3708,7 @@ def test_fixed_exposure_closed_protocol_rejects_before_body(tmp_path,monkeypatch
 @requires_security_netting
 @pytest.mark.parametrize('corruption',['missing','cells','metric','bool_NAV','fees','decision','unit'])
 def test_fixed_exposure_summary_resume_invalid_never_recomputes(tmp_path,monkeypatch,corruption):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args,_,prepare=_fixed_exposure_fixture(tmp_path)
     monkeypatch.setattr(caller,'_r0_r3_prepare_signal_inputs',prepare)
     first=caller.run_registered_r0_r3_batch(**args)
@@ -3733,7 +3733,7 @@ def test_fixed_exposure_summary_resume_invalid_never_recomputes(tmp_path,monkeyp
 
 @requires_security_netting
 def test_fixed_exposure_zero_core_target_is_cash_not_invented_trade(tmp_path,monkeypatch):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args,_,original=_fixed_exposure_fixture(tmp_path)
     def prepare(body,params):
         value=original(body,params)
@@ -3753,7 +3753,7 @@ def test_fixed_exposure_zero_core_target_is_cash_not_invented_trade(tmp_path,mon
 @requires_security_netting
 @pytest.mark.parametrize('flag',['outer_without_optin','reserve_without_r1'])
 def test_fixed_exposure_does_not_relax_legacy_gates(tmp_path,monkeypatch,flag):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     args,_,_=_fixed_exposure_fixture(tmp_path);args.pop('fixed_exposure_analysis')
     if flag=='outer_without_optin':args['original_outer_f']['TQQQ']=.25
     else:args['r1_fee_reserve_policy']=copy.deepcopy(R1_FEE_RESERVE_POLICY)
@@ -3765,7 +3765,7 @@ def test_fixed_exposure_does_not_relax_legacy_gates(tmp_path,monkeypatch,flag):
 
 @pytest.mark.parametrize('options',[None,{}, {'client':object()}, {'mode':'live'}])
 def test_q18_shadow_never_evaluates_client_store_or_options(options):
-    from us_equity_strategies.research.rs04_netting_candidate import _r0_r3_q18_summary
+    from quant_strategies.research.rs04_netting_candidate import _r0_r3_q18_summary
 
     class Forbidden:
         def __getattribute__(self,name):
@@ -3778,7 +3778,7 @@ def test_q18_shadow_never_evaluates_client_store_or_options(options):
 def test_q18_shadow_body_has_no_calls_imports_or_state_mutations():
     import ast
     import inspect
-    from us_equity_strategies.research.rs04_netting_candidate import _r0_r3_q18_summary
+    from quant_strategies.research.rs04_netting_candidate import _r0_r3_q18_summary
 
     tree=ast.parse(inspect.getsource(_r0_r3_q18_summary))
     assert not any(isinstance(node,(ast.Call,ast.Import,ast.ImportFrom,ast.Assign,ast.AugAssign))
@@ -3787,7 +3787,7 @@ def test_q18_shadow_body_has_no_calls_imports_or_state_mutations():
 
 @requires_security_netting
 def test_q18_shadow_preserves_registered_research_result(tmp_path,monkeypatch):
-    from us_equity_strategies.research import rs04_netting_candidate as caller
+    from quant_strategies.research import rs04_netting_candidate as caller
     from quant_platform_kit.strategy_lifecycle.performance_store import PerformanceStore
 
     args,body,prepared=_m1_registered_fixture(tmp_path)

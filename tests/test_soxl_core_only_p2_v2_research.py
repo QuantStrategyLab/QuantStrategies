@@ -8,7 +8,7 @@ import pytest
 from quant_platform_kit.common.models import PortfolioSnapshot
 from quant_platform_kit.common.strategy_contracts import StrategyContext
 
-import us_equity_strategies.entrypoints as entrypoints
+import quant_strategies.entrypoints as entrypoints
 
 
 _AS_OF = datetime(2026, 8, 20, 12, 0, tzinfo=timezone.utc)

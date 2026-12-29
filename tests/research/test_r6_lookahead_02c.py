@@ -4,8 +4,8 @@ import socket
 import pandas as pd
 import pytest
 
-from us_equity_strategies.research.lookahead_smoke import assert_no_lookahead
-from us_equity_strategies.strategies.global_etf_rotation import compute_13612w_momentum
+from quant_strategies.research.lookahead_smoke import assert_no_lookahead
+from quant_strategies.strategies.global_etf_rotation import compute_13612w_momentum
 
 
 @pytest.fixture(autouse=True)

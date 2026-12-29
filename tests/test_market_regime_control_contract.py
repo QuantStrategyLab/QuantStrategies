@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from us_equity_strategies.market_regime_control_contract import (
+from quant_strategies.market_regime_control_contract import (
     resolve_market_regime_position_control_authorization,
 )
 

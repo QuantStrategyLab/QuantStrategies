@@ -16,9 +16,9 @@ from quant_platform_kit.common.capital_base import (
 from quant_platform_kit.common.models import PortfolioSnapshot, Position
 from quant_platform_kit.common.strategy_contracts import StrategyContext
 from quant_platform_kit.risk.contracts import RuntimeRiskLimits
-from us_equity_strategies import get_strategy_definition, get_strategy_entrypoint
-from us_equity_strategies.manifests import get_strategy_manifest as get_manifest
-from us_equity_strategies.strategies.nasdaq_sp500_smart_dca import build_rebalance_plan
+from quant_strategies import get_strategy_definition, get_strategy_entrypoint
+from quant_strategies.manifests import get_strategy_manifest as get_manifest
+from quant_strategies.strategies.nasdaq_sp500_smart_dca import build_rebalance_plan
 
 
 VARIANT = "qqq-dca-qndx-newbuys-202610"
@@ -144,7 +144,7 @@ def test_switch_never_liquidates_when_dca_is_skipped(as_of, buying_power):
 
 
 def test_named_config_and_alias_require_explicit_opt_in():
-    config = json.loads(files("us_equity_strategies").joinpath(f"configs/{VARIANT}.json").read_text())
+    config = json.loads(files("quant_strategies").joinpath(f"configs/{VARIANT}.json").read_text())
     assert config == {"new_buy_execution_symbol": "QNDX", "managed_symbols": ["QQQ", "QQQM", "QNDX", "SPLG"]}
     assert get_strategy_definition(VARIANT).profile == PROFILE
     assert get_manifest(VARIANT).profile == PROFILE
@@ -153,8 +153,8 @@ def test_named_config_and_alias_require_explicit_opt_in():
 
 
 def test_ibkr_runtime_adapter_loads_named_preset_only_when_selected(monkeypatch):
-    from us_equity_strategies.runtime_adapters import get_platform_runtime_adapter
-    from us_equity_strategies.strategies.nasdaq_sp500_smart_dca import QNDX_NEW_BUYS_CONFIG_PATH
+    from quant_strategies.runtime_adapters import get_platform_runtime_adapter
+    from quant_strategies.strategies.nasdaq_sp500_smart_dca import QNDX_NEW_BUYS_CONFIG_PATH
 
     adapter = get_platform_runtime_adapter(PROFILE, platform_id="ibkr")
     assert adapter.runtime_parameter_loader(config_path=None) == {}
@@ -187,12 +187,12 @@ def test_tqqq_and_rebalancing_combos_are_excluded(profile):
     assert "new_buy_execution_symbol" not in config
     assert "QNDX" not in repr(config)
     if profile == "tqqq_growth_income":
-        from us_equity_strategies.strategies.tqqq_growth_income import build_rebalance_plan as tqqq_plan
+        from quant_strategies.strategies.tqqq_growth_income import build_rebalance_plan as tqqq_plan
         with pytest.raises(TypeError, match="new_buy_execution_symbol"):
             tqqq_plan(None, None, new_buy_execution_symbol="QNDX")
     else:
         from tests.test_mega_cap_leader_rotation import _mega_snapshot
-        from us_equity_strategies.strategies import us_equity_combo, us_equity_combo_core, us_equity_combo_leveraged
+        from quant_strategies.strategies import us_equity_combo, us_equity_combo_core, us_equity_combo_leveraged
         module = {"us_equity_combo": us_equity_combo, "us_equity_combo_core": us_equity_combo_core,
                   "us_equity_combo_leveraged": us_equity_combo_leveraged}[profile]
         baseline = module.compute_signals(_mega_snapshot(), current_holdings=set(), config=dict(config))

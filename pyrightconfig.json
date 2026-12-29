@@ -1,6 +1,6 @@
 {
   "include": [
-    "src/us_equity_strategies/account_sizing.py"
+    "src/quant_strategies/account_sizing.py"
   ],
   "extraPaths": [
     "src"

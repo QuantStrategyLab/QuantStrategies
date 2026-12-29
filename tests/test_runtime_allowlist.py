@@ -1,10 +1,10 @@
 import pytest
 
-from us_equity_strategies.catalog import get_runtime_enabled_profiles
-from us_equity_strategies.platform_registry_support import (
+from quant_strategies.catalog import get_runtime_enabled_profiles
+from quant_strategies.platform_registry_support import (
     resolve_platform_strategy_definition,
 )
-from us_equity_strategies.runtime_allowlist import get_runtime_selectable_profiles
+from quant_strategies.runtime_allowlist import get_runtime_selectable_profiles
 
 
 def test_legacy_runtime_entrypoint_reads_explicit_allowlist():

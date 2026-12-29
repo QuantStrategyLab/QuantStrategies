@@ -14,7 +14,7 @@ from quant_platform_kit.common.strategy_contracts import (
     PositionTarget,
     StrategyDecision,
 )
-from us_equity_strategies.production_parity.tqqq_contract import (
+from quant_strategies.production_parity.tqqq_contract import (
     TqqqProductionParityEvidence,
     evaluate_tqqq_research_contract,
 )
@@ -122,7 +122,7 @@ def _evaluate(
     with (
         patch("quant_platform_kit.risk.gate.build_risk_engine", return_value=engine),
         patch(
-            "us_equity_strategies.production_parity.tqqq_contract._qpk_assess_with_evidence",
+            "quant_strategies.production_parity.tqqq_contract._qpk_assess_with_evidence",
             wraps=assess_with_evidence,
         ) as assess,
     ):
@@ -264,7 +264,7 @@ def test_missing_typed_evidence_fails_closed_after_one_qpk_assessment() -> None:
     with (
         patch("quant_platform_kit.risk.gate.build_risk_engine", return_value=engine),
         patch(
-            "us_equity_strategies.production_parity.tqqq_contract._qpk_assess_with_evidence",
+            "quant_strategies.production_parity.tqqq_contract._qpk_assess_with_evidence",
             wraps=assess_with_evidence,
         ) as assess,
     ):

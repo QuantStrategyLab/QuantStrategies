@@ -42,9 +42,9 @@ def guard(event,args):
 sys.addaudithook(guard)
 from test_portfolio_intraday_state_io import intraday_fixture, move_observation
 from test_portfolio_settings_preview import request_fixture
-from us_equity_strategies.research.portfolio_event_journal import PortfolioEventJournal
-from us_equity_strategies.research.portfolio_intraday_state_io import initialize_portfolio_event_state
-from us_equity_strategies.research.portfolio_settings_draft_io import (
+from quant_strategies.research.portfolio_event_journal import PortfolioEventJournal
+from quant_strategies.research.portfolio_intraday_state_io import initialize_portfolio_event_state
+from quant_strategies.research.portfolio_settings_draft_io import (
     persist_portfolio_settings_draft, preflight_portfolio_settings_draft,
 )
 

@@ -6,5 +6,5 @@ bundle = "2026.09.1"
 requires = [
   "pandas>=2.0",
   "pytz>=2024.1",
-  "quant-platform-kit @ git+https://github.com/QuantStrategyLab/QuantPlatformKit.git@52adab68d6109cf93941ae21a39914cfa37e00e3",
+  "quant-platform-kit @ git+https://github.com/QuantStrategyLab/QuantPlatformKit.git@115da9ff6f3d95fd7eca890408119ed0a3ad9b03",
 ]

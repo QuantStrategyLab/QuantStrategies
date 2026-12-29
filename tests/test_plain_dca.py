@@ -13,7 +13,7 @@ NY = ZoneInfo("America/New_York")
 
 
 def fixture(family, day=date(2026, 11, 3), *, anchor=3, cadence="monthly", holidays=()):
-    api = importlib.import_module("us_equity_strategies.plain_dca")
+    api = importlib.import_module("quant_strategies.plain_dca")
     _, p1 = case(family)
     now = datetime.combine(day, time(11), NY)
     start, end = date(day.year, 1, 1), date(day.year+1, 2, 1)
@@ -43,7 +43,7 @@ def fixture(family, day=date(2026, 11, 3), *, anchor=3, cadence="monthly", holid
 
 
 def run(args):
-    return importlib.import_module("us_equity_strategies.plain_dca").evaluate_dca_period(**args)
+    return importlib.import_module("quant_strategies.plain_dca").evaluate_dca_period(**args)
 
 
 def safe(result):

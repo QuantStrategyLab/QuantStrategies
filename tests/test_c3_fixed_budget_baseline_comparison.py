@@ -7,16 +7,16 @@ from copy import deepcopy
 
 import pytest
 
-from us_equity_strategies.research import c3_fixed_budget_baseline_comparison as comparison
-from us_equity_strategies.research.c3_self_financing_combo_ledger import (
+from quant_strategies.research import c3_fixed_budget_baseline_comparison as comparison
+from quant_strategies.research.c3_self_financing_combo_ledger import (
     build_soxl_tqqq_self_financing_ledgers,
 )
 
-from us_equity_strategies.portfolio_risk_budget import (
+from quant_strategies.portfolio_risk_budget import (
     PortfolioAssetRiskSpec,
     PortfolioRiskBudgetPolicy,
 )
-from us_equity_strategies.research.c3_fixed_budget_baseline_comparison import (
+from quant_strategies.research.c3_fixed_budget_baseline_comparison import (
     EVIDENCE_SCOPE,
     SCHEMA_VERSION,
     compare_fixed_member_budget_baselines,

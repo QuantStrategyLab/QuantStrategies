@@ -7,12 +7,12 @@ from types import MappingProxyType
 import pandas as pd
 import pytest
 
-from us_equity_strategies.research.lookahead_smoke import (
+from quant_strategies.research.lookahead_smoke import (
     LOOKAHEAD_SMOKE_SCHEMA_VERSION,
     LookaheadSmokeResult,
     run_lookahead_smoke,
 )
-from us_equity_strategies.strategies.global_etf_rotation import compute_13612w_momentum
+from quant_strategies.strategies.global_etf_rotation import compute_13612w_momentum
 
 
 @pytest.fixture

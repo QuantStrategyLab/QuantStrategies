@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from quant_platform_kit.common.strategy_contracts import StrategyContext
-from us_equity_strategies.option_overlay import (
+from quant_strategies.option_overlay import (
     OPTION_OVERLAY_CONFIG_KEYS,
     OPTION_OVERLAY_DEFAULT_CONFIGS,
     OPTION_OVERLAY_RECIPE_DETAILS,
@@ -37,7 +37,7 @@ class OptionOverlayArchitectureTest(unittest.TestCase):
             self.assertEqual(option_overlay_default_config(profile), {})
 
     def test_option_overlay_module_has_no_income_layer_dependency(self) -> None:
-        source = (REPO_ROOT / "src/us_equity_strategies/option_overlay.py").read_text(encoding="utf-8")
+        source = (REPO_ROOT / "src/quant_strategies/option_overlay.py").read_text(encoding="utf-8")
         self.assertNotIn("income_layer", source)
 
     def test_production_import_does_not_load_research_option_selector(self) -> None:
@@ -45,9 +45,9 @@ class OptionOverlayArchitectureTest(unittest.TestCase):
         import sys
         result = subprocess.run(
             [sys.executable, "-c",
-             "import sys; import us_equity_strategies.entrypoints._common as common; "
+             "import sys; import quant_strategies.entrypoints._common as common; "
              "assert callable(common.validate_retired_option_inputs); "
-             "assert 'us_equity_strategies.research.option_overlay_replay' not in sys.modules"],
+             "assert 'quant_strategies.research.option_overlay_replay' not in sys.modules"],
             capture_output=True, text=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

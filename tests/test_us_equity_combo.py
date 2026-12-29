@@ -3,11 +3,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from us_equity_strategies.combo_manifests import (
+from quant_strategies.combo_manifests import (
     us_equity_combo_core_manifest,
     us_equity_combo_manifest,
 )
-from us_equity_strategies.strategies import (
+from quant_strategies.strategies import (
     us_equity_combo,
     us_equity_combo_core,
     us_equity_combo_leveraged,
@@ -175,7 +175,7 @@ def test_us_equity_combo_leveraged_shadow_352045_config_matches_strategy_behavio
     config_path = (
         Path(__file__).resolve().parents[1]
         / "src"
-        / "us_equity_strategies"
+        / "quant_strategies"
         / "configs"
         / "us_equity_combo_leveraged_shadow_352045.json"
     )
@@ -202,7 +202,7 @@ def test_us_equity_combo_leveraged_loads_shadow_runtime_config() -> None:
     config_path = (
         Path(__file__).resolve().parents[1]
         / "src"
-        / "us_equity_strategies"
+        / "quant_strategies"
         / "configs"
         / "us_equity_combo_leveraged_shadow_352045.json"
     )
@@ -224,14 +224,14 @@ def test_us_equity_combo_leveraged_loads_shadow_runtime_config() -> None:
 def test_us_equity_combo_leveraged_loads_package_runtime_config() -> None:
     runtime_config = us_equity_combo_leveraged.load_runtime_parameters(
         config_path=(
-            "package://us_equity_strategies/"
+            "package://quant_strategies/"
             "configs/us_equity_combo_leveraged_shadow_352045.json"
         ),
         logger=lambda _message: None,
     )
 
     assert runtime_config["runtime_config_name"] == "us_equity_combo_leveraged_shadow_352045"
-    assert runtime_config["runtime_config_path"].startswith("package://us_equity_strategies/")
+    assert runtime_config["runtime_config_path"].startswith("package://quant_strategies/")
     assert runtime_config["tqqq_weight"] == 0.35
     assert runtime_config["hard_defense_risk_exposure"] == 0.0
 
@@ -239,7 +239,7 @@ def test_us_equity_combo_leveraged_loads_package_runtime_config() -> None:
 def test_us_equity_combo_leveraged_loads_402040_shadow_config() -> None:
     runtime_config = us_equity_combo_leveraged.load_runtime_parameters(
         config_path=(
-            "package://us_equity_strategies/"
+            "package://quant_strategies/"
             "configs/us_equity_combo_leveraged_shadow_402040.json"
         ),
         logger=lambda _message: None,

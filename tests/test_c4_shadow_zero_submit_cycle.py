@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from us_equity_strategies.portfolio_risk_budget import (
+from quant_strategies.portfolio_risk_budget import (
     PortfolioAssetRiskSpec,
     PortfolioRiskBudgetPolicy,
 )
-from us_equity_strategies.research.c4_shadow_zero_submit_cycle import (
+from quant_strategies.research.c4_shadow_zero_submit_cycle import (
     EVIDENCE_SCOPE,
     SCHEMA_VERSION,
     consume_c4_shadow_zero_submit_cycle,

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from us_equity_strategies.signals import (
+from quant_strategies.signals import (
     SignalBundleContractError,
     extract_canonical_input,
     extract_canonical_input_for_consumer,
