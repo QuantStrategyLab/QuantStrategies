@@ -1,7 +1,7 @@
 # Fractional Kelly registrations
 
-The [registration module](../../src/quant_strategies/research/fractional_kelly_preregistration.py)
-defines the trial inputs. The [trial ledger](kelly_trial_ledger.json) records
+The [registration module](https://github.com/QuantStrategyLab/QuantStrategies/blob/53ac1aae97c48a46217842cea4647d96036a7d09/src/quant_strategies/research/fractional_kelly_preregistration.py)
+defined the trial inputs until its removal. The [trial ledger](kelly_trial_ledger.json) records
 separate identities for changes in signal construction.
 
 - `rs04-kelly-soxl-v1` and `rs04-kelly-tqqq-v1` define the original controls.
