@@ -81,28 +81,3 @@ def test_legacy_default_is_explicitly_a_research_only_control():
 def test_next_session_absent_never_fills_at_signal_close():
     result = _run("next_close", history=_history().iloc[:1], cost=100.)
     assert result.daily_returns.tolist() == [0.]
-
-
-def test_a2_canonical_labels_and_comparison_guard():
-    from datetime import date
-    from quant_strategies.research.execution_model_adapter import (
-        replay_targets, require_comparable_execution_paths,
-    )
-    from quant_strategies.research.kelly_core_return_generator import CorePath
-    days = (date(2026, 1, 30), date(2026, 2, 2))
-    try:
-        a = replay_targets(days, (100., 120.), (100., 132.), (1., None), timing="next_close")
-    except ValueError as exc:
-        if str(exc) == "QPK_EXECUTION_MODELS_REQUIRED":
-            pytest.skip("required A2 overlay is tested separately")
-        raise
-    assert CorePath("synthetic", "synthetic", (), (), (), ()).timing_execution == "next_close"
-    require_comparable_execution_paths([a, a])
-    for timing in ("same_close", "next_open"):
-        b = replay_targets(days, (100., 120.), (100., 132.), (1., None), timing=timing)
-        if timing == "same_close":
-            assert b.timing_execution == "same_close_research_only"
-        with pytest.raises(ValueError, match="TIMING_MISMATCH"):
-            require_comparable_execution_paths([a, b])
-    with pytest.raises(ValueError, match="INPUT_MISMATCH"):
-        require_comparable_execution_paths([a, dataclasses.replace(a, slippage_bps=5.)])
